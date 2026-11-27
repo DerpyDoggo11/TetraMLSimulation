@@ -1,0 +1,19 @@
+>> pip install -q -U "jax<0.12" mujoco mujoco-mjx brax "imageio[ffmpeg]" 2>&1 | tail -3
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+moviepy 1.0.3 requires decorator<5.0,>=4.0.2, but you have decorator 5.3.1 which is incompatible.
+>> python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2
+>> python snake_rl.py --smoke
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+9 nodes / 21 actuators: env ok, shared weights ok
+12 nodes / 30 actuators: env ok, shared weights ok
+robot: 9 nodes, 21 actuators, 6 tetrahedral sections
+          0 steps     6.1 min  reward   -79.88  moved -1.860 m toward goal
+    163,840 steps   127.1 min  reward   -12.97  moved  0.073 m toward goal
+saved smoke_out/policy_final.params
+SMOKE OK
+EXIT 0

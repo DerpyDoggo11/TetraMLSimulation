@@ -151,7 +151,7 @@ class SnakeCrawl(Env):
         speed = (c1 - c0)[:2] @ goal / CTRL_DT
         bad = jp.isnan(d.qpos).any() | (c1[2] > 0.5)          # blown-up physics -> end episode
         reward = jp.where(bad, 0.0, SPEED_W * speed - ACTION_W * jp.mean(action**2) * 21)
-        progress = state.metrics["progress"] + jp.where(bad, 0.0, speed * CTRL_DT)
+        progress = jp.where(bad, 0.0, speed * CTRL_DT)          # per step; brax sums it per episode
         return state.replace(pipeline_state=d, obs=self._obs(d, ctrl, goal), reward=reward,
                              done=bad.astype(jp.float32),
                              metrics={**state.metrics, "speed": jp.where(bad, 0.0, speed), "progress": progress},
@@ -315,9 +315,50 @@ def smoke():
     print("SMOKE OK")
 
 
+def diagnose(seconds=20.0):
+    """Physics sanity check: 20 s of random actuator speed commands with several solver settings,
+    MJX vs plain MuJoCo. A real crawl gains at most centimetres; joint error should stay sub-mm."""
+    rng = np.random.default_rng(0)
+    steps = int(seconds / CTRL_DT)
+    actions = rng.uniform(-1, 1, (steps, 21))
+    for label, iters, dt in (("training (Newton x4, 2 ms)", 4, 0.002), ("Newton x20, 2 ms", 20, 0.002),
+                             ("Newton x20, 1 ms", 20, 0.001)):
+        env = SnakeCrawl(T.N)
+        env.mj.opt.iterations, env.mj.opt.timestep = iters, dt
+        env.sys, env._n_frames = mjx.put_model(env.mj), int(round(CTRL_DT / dt))
+        for backend in ("mjx", "mujoco"):
+            d = mujoco.MjData(env.mj)
+            ctrl = env._ctrl0.copy() if backend == "mjx" else np.array(env._ctrl0)
+            if backend == "mjx":
+                st = jax.jit(env.reset_to)(jax.random.PRNGKey(0), 0.0)
+                step = jax.jit(env.step)
+            worst, t0 = 0.0, time.time()
+            nodes, edges = np.asarray(env._nodes), env.edges
+            for k in range(steps):
+                if backend == "mjx":
+                    st = step(st, jp.asarray(actions[k]))
+                    xp, sl = np.asarray(st.pipeline_state.xpos), np.asarray(st.pipeline_state.qpos[env._slide_q])
+                else:
+                    ctrl = np.clip(ctrl + actions[k] * T.MAX_SPEED * CTRL_DT, 0, T.STROKE)
+                    d.ctrl[:] = ctrl
+                    for _ in range(env._n_frames):
+                        mujoco.mj_step(env.mj, d)
+                    xp, sl = d.xpos, d.qpos[np.asarray(env._slide_q)]
+                P = xp[nodes]
+                if k == 0:
+                    start = P.mean(0)
+                err = np.abs([np.linalg.norm(P[j] - P[i]) - (T.L_MIN + sl[e]) for e, (i, j) in enumerate(edges)]).max()
+                worst = max(worst, err)
+            drift = np.linalg.norm((P.mean(0) - start)[:2])
+            print(f"{label:28s} {backend:6s}: centroid moved {drift * 100:7.2f} cm, worst joint error "
+                  f"{worst * 1000:7.2f} mm, height {P[:, 2].min() * 1000:6.1f}-{P[:, 2].max() * 1000:6.1f} mm, "
+                  f"{time.time() - t0:5.1f} s", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--diagnose", action="store_true", help="physics sanity check (CPU ok)")
     ap.add_argument("--nodes", type=int, default=T.N, help="robot length: actuators = 3*nodes - 6")
     ap.add_argument("--steps", type=int, default=20_000_000)
     ap.add_argument("--envs", type=int, default=2048, help="parallel robots (power of 2); lower if out of GPU memory")
@@ -325,7 +366,9 @@ if __name__ == "__main__":
     ap.add_argument("--init", help="params file to warm-start from (any robot length)")
     ap.add_argument("--render", help="params file: only render videos of this policy")
     a = ap.parse_args()
-    if a.smoke:
+    if a.diagnose:
+        diagnose()
+    elif a.smoke:
         smoke()
     else:
         os.makedirs(a.out, exist_ok=True)

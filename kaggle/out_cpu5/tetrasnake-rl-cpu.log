@@ -1,0 +1,26 @@
+[{"stream_name":"stdout","time":1.177636229,"data":"\u003e\u003e pip install -q -U \"jax\u003c0.12\" mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":23.067136601,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":23.067170663,"data":"dopamine-rl 4.1.2 requires gym\u003c=0.25.2, but you have gym 0.26.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.067176525,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.333449372,"data":"\u003e\u003e python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":29.730708323,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":29.730730077,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":29.730733571000002,"data":"[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2\n"}
+,{"stream_name":"stdout","time":30.188843855000002,"data":"\u003e\u003e python snake_rl.py --smoke\n"}
+,{"stream_name":"stdout","time":440.478828769,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":440.479003914,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":440.479010574,"data":"9 nodes / 21 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":440.479015293,"data":"12 nodes / 30 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":440.479020072,"data":"robot: 9 nodes, 21 actuators, 6 tetrahedral sections\n"}
+,{"stream_name":"stdout","time":440.479024303,"data":"          0 steps     6.1 min  reward   -79.88  moved -1.860 m toward goal\n"}
+,{"stream_name":"stdout","time":7701.545375707,"data":"    163,840 steps   127.1 min  reward   -12.97  moved  0.073 m toward goal\n"}
+,{"stream_name":"stdout","time":7702.305965678,"data":"saved smoke_out/policy_final.params\n"}
+,{"stream_name":"stdout","time":7702.30599361,"data":"SMOKE OK\n"}
+,{"stream_name":"stdout","time":7704.3031226,"data":"EXIT 0\n"}
+,{"stream_name":"stderr","time":7707.222074897,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7707.222115952,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7707.601045699,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7707.601073191,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7708.638384385,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7709.949473849,"data":"[NbConvertApp] Writing 279256 bytes to __results__.html\n"}
+]

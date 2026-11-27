@@ -1,0 +1,25 @@
+[{"stream_name":"stdout","time":1.11164312,"data":"\u003e\u003e pip install -q -U \"jax\u003c0.12\" mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":23.417994307,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":23.418024574,"data":"dopamine-rl 4.1.2 requires gym\u003c=0.25.2, but you have gym 0.26.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.418030121,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.733879958,"data":"\u003e\u003e python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":30.395452602,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":30.395482529,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":30.395488582,"data":"[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2\n"}
+,{"stream_name":"stdout","time":30.924397145,"data":"\u003e\u003e python snake_rl.py --diagnose\n"}
+,{"stream_name":"stdout","time":78.709220318,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":78.709257452,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":78.709263046,"data":"training (Newton x4, 2 ms)   mjx   : centroid moved    1.78 cm, worst joint error    0.45 mm, height    6.7- 106.4 mm,  32.6 s\n"}
+,{"stream_name":"stdout","time":81.96275698,"data":"training (Newton x4, 2 ms)   mujoco: centroid moved    1.88 cm, worst joint error    0.44 mm, height    6.7- 106.4 mm,   3.3 s\n"}
+,{"stream_name":"stdout","time":124.281256816,"data":"Newton x20, 2 ms             mjx   : centroid moved    1.78 cm, worst joint error    0.45 mm, height    6.7- 106.4 mm,  34.6 s\n"}
+,{"stream_name":"stdout","time":127.57304868,"data":"Newton x20, 2 ms             mujoco: centroid moved    1.88 cm, worst joint error    0.44 mm, height    6.7- 106.4 mm,   3.3 s\n"}
+,{"stream_name":"stdout","time":183.371947988,"data":"Newton x20, 1 ms             mjx   : centroid moved    0.47 cm, worst joint error    0.39 mm, height    6.5- 106.3 mm,  48.0 s\n"}
+,{"stream_name":"stdout","time":189.142496672,"data":"Newton x20, 1 ms             mujoco: centroid moved    0.47 cm, worst joint error    0.39 mm, height    6.5- 106.3 mm,   5.8 s\n"}
+,{"stream_name":"stdout","time":190.03564123,"data":"EXIT 0\n"}
+,{"stream_name":"stderr","time":192.876701301,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":192.876741365,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":193.1938574,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":193.19388908,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":194.192765238,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":195.585006178,"data":"[NbConvertApp] Writing 279272 bytes to __results__.html\n"}
+]

@@ -1,0 +1,18 @@
+>> pip install -q -U "jax<0.12" mujoco mujoco-mjx brax "imageio[ffmpeg]" 2>&1 | tail -3
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+moviepy 1.0.3 requires decorator<5.0,>=4.0.2, but you have decorator 5.3.1 which is incompatible.
+>> python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2
+>> python snake_rl.py --diagnose
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+training (Newton x4, 2 ms)   mjx   : centroid moved    1.78 cm, worst joint error    0.45 mm, height    6.7- 106.4 mm,  32.6 s
+training (Newton x4, 2 ms)   mujoco: centroid moved    1.88 cm, worst joint error    0.44 mm, height    6.7- 106.4 mm,   3.3 s
+Newton x20, 2 ms             mjx   : centroid moved    1.78 cm, worst joint error    0.45 mm, height    6.7- 106.4 mm,  34.6 s
+Newton x20, 2 ms             mujoco: centroid moved    1.88 cm, worst joint error    0.44 mm, height    6.7- 106.4 mm,   3.3 s
+Newton x20, 1 ms             mjx   : centroid moved    0.47 cm, worst joint error    0.39 mm, height    6.5- 106.3 mm,  48.0 s
+Newton x20, 1 ms             mujoco: centroid moved    0.47 cm, worst joint error    0.39 mm, height    6.5- 106.3 mm,   5.8 s
+EXIT 0

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 
-ARGS = "--smoke"   # e.g. "--nodes 9 --steps 20000000 --out run9"
+ARGS = "--diagnose"   # e.g. "--smoke" or "--nodes 9 --steps 20000000 --out run9"
 
 os.chdir("/kaggle/working")
 os.environ["MUJOCO_GL"] = "egl"
