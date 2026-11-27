@@ -1,0 +1,82 @@
+>> pip install -q -U "jax<0.12" mujoco mujoco-mjx brax "imageio[ffmpeg]" 2>&1 | tail -3
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+dopamine-rl 4.1.2 requires gym<=0.25.2, but you have gym 0.26.2 which is incompatible.
+moviepy 1.0.3 requires decorator<5.0,>=4.0.2, but you have decorator 5.3.1 which is incompatible.
+>> python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2
+>> python snake_rl.py --smoke
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+9 nodes / 21 actuators: env ok, shared weights ok
+12 nodes / 30 actuators: env ok, shared weights ok
+robot: 9 nodes, 21 actuators, 6 tetrahedral sections
+Traceback (most recent call last):
+  File "/kaggle/working/snake_rl.py", line 329, in <module>
+    smoke()
+    ~~~~~^^
+  File "/kaggle/working/snake_rl.py", line 314, in smoke
+    train(9, steps=200_000, num_envs=128, out="smoke_out")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/working/snake_rl.py", line 250, in train
+    _, params, _ = ppo.train(
+                   ~~~~~~~~~^
+        environment=env, num_timesteps=steps, num_evals=20, episode_length=EPISODE_LEN,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        network_factory=make_networks, randomization_fn=domain_randomize,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        progress_fn=progress, policy_params_fn=save, **extra)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/agents/ppo/train.py", line 787, in train
+    metrics = evaluator.run_evaluation(
+        _unpmap((
+    ...<4 lines>...
+        training_metrics={},
+    )
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/acting.py", line 146, in run_evaluation
+    eval_state = self._generate_eval_unroll(
+        self._eval_state_to_donate, policy_params, unroll_key
+    )
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/acting.py", line 123, in generate_eval_unroll
+    return generate_unroll(
+           ~~~~~~~~~~~~~~~^
+        eval_env,
+        ^^^^^^^^^
+    ...<3 lines>...
+        unroll_length=episode_length // action_repeat,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )[0]
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/acting.py", line 73, in generate_unroll
+    (final_state, _), data = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        f_jit, (env_state, key), (), length=unroll_length
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/acting.py", line 67, in f
+    nstate, transition = actor_step(
+                         ~~~~~~~~~~^
+        env, state, policy, current_key, extra_fields=extra_fields
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/acting.py", line 42, in actor_step
+    nstate = env.step(env_state, actions)
+  File "/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py", line 200, in step
+    nstate = self.env.step(state, action)
+  File "/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py", line 144, in step
+    state = self.env.step(state, action)
+  File "/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py", line 103, in step
+    state, rewards = jax.lax.scan(f, state, (), self.action_repeat)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: scan body function carry input and carry output must have the same pytree structure, but they differ:
+
+The input carry component state.metrics is a <class 'dict'> with 3 children but the corresponding component of the carry output is a <class 'dict'> with 2 children, so the numbers of children do not match, with the symmetric difference of key sets: {'reward'}.
+
+Revise the function so that the carry output has the same pytree structure as the carry input.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+EXIT 1

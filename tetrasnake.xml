@@ -1,0 +1,358 @@
+<mujoco model="tetrasnake">
+  <option timestep="0.001" integrator="implicitfast" iterations="50" solver="Newton" noslip_iterations="3"/>
+  <visual><global offwidth="1280" offheight="720"/></visual>
+  <default><equality solref="0.004 1"/></default>
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="20 20"/>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".6 .7 .9" rgb2=".95 .95 1" width="256" height="256"/>
+  </asset>
+  <worldbody>
+    <light pos="0.2 0 1.5" dir="0 0 -1" directional="true"/>
+    <camera name="overview" pos="0.62 -0.42 0.36" xyaxes="0.761539 0.648119 -0 -0.305604 0.359085 0.881853"/>
+    <geom name="floor" type="plane" size="3 3 .05" material="grid" contype="1" conaffinity="3" friction="1 0.01 0.001"/>
+    <geom name="table" type="box" pos="0.320163 -0.169502 0.0175" size="0.055 0.05 0.0175" rgba=".55 .35 .2 1" contype="1" conaffinity="3"/>
+    <body name="mug" pos="0.320163 -0.0445022 0.0505" euler="0 0 70">
+      <freejoint/>
+      <geom name="mug" type="cylinder" size="0.04 0.05" mass="0.05" rgba=".95 .95 .92 1" contype="1" conaffinity="3" condim="4" friction="0.9 0.02 0.002"/>
+      <geom type="cylinder" pos="0 0 0.05" size="0.037 0.0006" rgba=".3 .2 .15 1" contype="0" conaffinity="0" mass="0"/>
+      <geom type="capsule" fromto="0.037 0 0.035 0.08 0 0.035" size="0.004" mass="0.002" rgba=".95 .95 .92 1" contype="1" conaffinity="3" condim="4" friction="0.9 0.02 0.002"/>
+      <geom type="capsule" fromto="0.037 0 -0.015 0.08 0 -0.015" size="0.004" mass="0.002" rgba=".95 .95 .92 1" contype="1" conaffinity="3" condim="4" friction="0.9 0.02 0.002"/>
+      <geom type="capsule" fromto="0.08 0 -0.015 0.08 0 0.035" size="0.004" mass="0.002" rgba=".95 .95 .92 1" contype="1" conaffinity="3" condim="4" friction="0.9 0.02 0.002"/>
+    </body>
+    <body name="n0" pos="0 0 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h0" quat="0.707107 -0.664534 0.241649 0">
+        <joint name="b0" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r0" pos="0 0 0.012047">
+          <joint name="s0" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h8" quat="0.922059 -0.219274 0.318945 0">
+        <joint name="b8" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r8" pos="0 0 0.0310147">
+          <joint name="s8" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h15" quat="0.707107 0 0.707107 0">
+        <joint name="b15" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r15" pos="0 0 0.015">
+          <joint name="s15" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n1" pos="0.04 0.11 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h1" quat="0.952335 0.246708 0.179424 -0">
+        <joint name="b1" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r1" pos="0 0 0.012047">
+          <joint name="s1" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h9" quat="0.707107 0.571863 0.4159 -0">
+        <joint name="b9" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r9" pos="0 0 0.0310147">
+          <joint name="s9" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h16" quat="0.707107 0 0.707107 0">
+        <joint name="b16" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r16" pos="0 0 0.015">
+          <joint name="s16" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n2" pos="0.08 0.055 0.103263">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h2" quat="0.305053 0.770188 0.560137 -0">
+        <joint name="b2" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r2" pos="0 0 0.012047">
+          <joint name="s2" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h10" quat="0.387049 -0.522373 0.759815 0">
+        <joint name="b10" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r10" pos="0 0 0.0310147">
+          <joint name="s10" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h17" quat="0.707107 0 0.707107 0">
+        <joint name="b17" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r17" pos="0 0 0.015">
+          <joint name="s17" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n3" pos="0.12 0 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h3" quat="0.707107 -0.664534 0.241649 0">
+        <joint name="b3" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r3" pos="0 0 0.012047">
+          <joint name="s3" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h11" quat="0.922059 -0.219274 0.318945 0">
+        <joint name="b11" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r11" pos="0 0 0.0310147">
+          <joint name="s11" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h18" quat="0.707107 0 0.707107 0">
+        <joint name="b18" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r18" pos="0 0 0.015">
+          <joint name="s18" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n4" pos="0.16 0.11 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h4" quat="0.952335 0.246708 0.179424 -0">
+        <joint name="b4" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r4" pos="0 0 0.012047">
+          <joint name="s4" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h12" quat="0.707107 0.571863 0.4159 -0">
+        <joint name="b12" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r12" pos="0 0 0.0310147">
+          <joint name="s12" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h19" quat="0.707107 0 0.707107 0">
+        <joint name="b19" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r19" pos="0 0 0.015">
+          <joint name="s19" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n5" pos="0.2 0.055 0.103263">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h5" quat="0.305053 0.770188 0.560137 -0">
+        <joint name="b5" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r5" pos="0 0 0.012047">
+          <joint name="s5" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h13" quat="0.387049 -0.522373 0.759815 0">
+        <joint name="b13" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r13" pos="0 0 0.0310147">
+          <joint name="s13" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h20" quat="0.707107 0 0.707107 0">
+        <joint name="b20" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r20" pos="0 0 0.015">
+          <joint name="s20" type="slide" axis="0 0 1" ref="0.015" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n6" pos="0.24 0 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h6" quat="0.707107 -0.664534 0.241649 0">
+        <joint name="b6" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r6" pos="0 0 0.012047">
+          <joint name="s6" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="h14" quat="0.922059 -0.219274 0.318945 0">
+        <joint name="b14" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r14" pos="0 0 0.0310147">
+          <joint name="s14" type="slide" axis="0 0 1" ref="0.0310147" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n7" pos="0.28 0.11 0.008">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+      <body name="h7" quat="0.952335 0.246708 0.179424 -0">
+        <joint name="b7" type="ball" damping="0.002" armature="1e-5"/>
+        <geom type="cylinder" fromto="0 0 0 0 0 0.009" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 0.0165" size="0.006 0.005 0.0075" rgba=".78 .78 .8 1" mass="0.007" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="box" pos="0 0 0.03025" size="0.006 0.005 0.00625" rgba=".85 .65 .3 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0915" size="0.0015" rgba=".6 .6 .6 1" mass="0.001" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+        <body name="r7" pos="0 0 0.012047">
+          <joint name="s7" type="slide" axis="0 0 1" ref="0.012047" range="0 0.055" damping="5" armature="0.05"/>
+          <geom type="cylinder" fromto="0 0 0.0365 0 0 0.0965" size="0.0035" rgba=".15 .45 .85 1" mass="0.003" contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"/>
+          <geom type="cylinder" fromto="0 0 0.0965 0 0 0.10500000000000001" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+    <body name="n8" pos="0.32 0.055 0.103263">
+      <freejoint/>
+      <geom type="sphere" size="0.008" rgba=".95 .45 .1 1" mass="0.006" contype="2" conaffinity="0" condim="3" friction="1.2 0.01 0.001"/>
+    </body>
+  </worldbody>
+  <equality>
+    <connect body1="r0" body2="n1" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r8" body2="n2" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r15" body2="n3" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r1" body2="n2" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r9" body2="n3" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r16" body2="n4" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r2" body2="n3" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r10" body2="n4" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r17" body2="n5" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r3" body2="n4" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r11" body2="n5" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r18" body2="n6" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r4" body2="n5" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r12" body2="n6" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r19" body2="n7" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r5" body2="n6" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r13" body2="n7" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r20" body2="n8" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r6" body2="n7" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r14" body2="n8" anchor="0 0 0.10500000000000001"/>
+    <connect body1="r7" body2="n8" anchor="0 0 0.10500000000000001"/>
+  </equality>
+  <actuator>
+    <position name="a0" joint="s0" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a1" joint="s1" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a2" joint="s2" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a3" joint="s3" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a4" joint="s4" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a5" joint="s5" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a6" joint="s6" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a7" joint="s7" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a8" joint="s8" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a9" joint="s9" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a10" joint="s10" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a11" joint="s11" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a12" joint="s12" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a13" joint="s13" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a14" joint="s14" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a15" joint="s15" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a16" joint="s16" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a17" joint="s17" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a18" joint="s18" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a19" joint="s19" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+    <position name="a20" joint="s20" kp="40000.0" kv="400.0" ctrlrange="0 0.055" forcerange="-40.0 40.0"/>
+  </actuator>
+</mujoco>

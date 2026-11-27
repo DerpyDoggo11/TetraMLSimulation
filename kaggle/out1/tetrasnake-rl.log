@@ -1,0 +1,98 @@
+[{"stream_name":"stdout","time":0.868294439,"data":"\u003e\u003e pip install -q -U \"jax[cuda12]\" mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":49.936903937,"data":"ydf 0.15.0 requires protobuf\u003c7.0.0,\u003e=5.29.1, but you have protobuf 7.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":49.936953109,"data":"numba 0.61.2 requires numpy\u003c2.3,\u003e=1.24, but you have numpy 2.5.5 which is incompatible.\n"}
+,{"stream_name":"stdout","time":49.936960147,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":50.305129974,"data":"\u003e\u003e nvidia-smi -L; python -c 'import jax, mujoco, brax; print(jax.devices(), mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":50.336850538,"data":"GPU 0: Tesla T4 (UUID: GPU-94718d3b-3346-7fe4-0abc-0ad85505d8de)\n"}
+,{"stream_name":"stdout","time":50.336871428,"data":"GPU 1: Tesla T4 (UUID: GPU-a36b374a-4608-6aef-4ee9-e45e0132c20f)\n"}
+,{"stream_name":"stdout","time":50.590540172,"data":"/usr/local/lib/python3.13/dist-packages/jaxlib/plugin_support.py:99: RuntimeWarning: JAX plugin jax_cuda13_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.12.1, so it will not be used.\n"}
+,{"stream_name":"stdout","time":50.5905674,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":64.351296714,"data":"Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()\n"}
+,{"stream_name":"stdout","time":64.351327162,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":64.351330947,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 520, in discover_pjrt_plugins\n"}
+,{"stream_name":"stdout","time":64.351334372,"data":"    plugin_module.initialize()\n"}
+,{"stream_name":"stdout","time":64.351337375,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n"}
+,{"stream_name":"stdout","time":64.351340463,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax_plugins/xla_cuda13/__init__.py\", line 384, in initialize\n"}
+,{"stream_name":"stdout","time":64.35134376,"data":"    xla_client.register_custom_call_handler(\n"}
+,{"stream_name":"stdout","time":64.351347039,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":64.351364416,"data":"        \"CUDA\",\n"}
+,{"stream_name":"stdout","time":64.351370255,"data":"        ^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.351375076,"data":"    ...\u003c2 lines\u003e...\n"}
+,{"stream_name":"stdout","time":64.351380834,"data":"        ),\n"}
+,{"stream_name":"stdout","time":64.351385526,"data":"        ^^\n"}
+,{"stream_name":"stdout","time":64.351389812,"data":"    )\n"}
+,{"stream_name":"stdout","time":64.35139398,"data":"    ^\n"}
+,{"stream_name":"stdout","time":64.351398305,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jaxlib/xla_client.py\", line 462, in register_custom_call_handler\n"}
+,{"stream_name":"stdout","time":64.35140296,"data":"    handler(name, fn, xla_platform_name, api_version, traits)\n"}
+,{"stream_name":"stdout","time":64.351407352,"data":"    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.35141796,"data":"RuntimeError: INVALID_ARGUMENT: XLA FFI handler registration for cudnn_rnn_ffi_v2 on platform CUDA (canonical cuda) failed because the handler's API version (0.5) is incompatible with the framework's API version (0.4). Minimum supported API version is (0.1).\n"}
+,{"stream_name":"stdout","time":64.370385514,"data":"Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda12.initialize()\n"}
+,{"stream_name":"stdout","time":64.370438633,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":64.370444589,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 520, in discover_pjrt_plugins\n"}
+,{"stream_name":"stdout","time":64.370448304,"data":"    plugin_module.initialize()\n"}
+,{"stream_name":"stdout","time":64.370451876,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n"}
+,{"stream_name":"stdout","time":64.370455516,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax_plugins/xla_cuda12/__init__.py\", line 372, in initialize\n"}
+,{"stream_name":"stdout","time":64.370458803,"data":"    c_api = xb.register_plugin(\n"}
+,{"stream_name":"stdout","time":64.370462377,"data":"        'cuda', priority=500, library_path=str(path), options=options\n"}
+,{"stream_name":"stdout","time":64.370466169,"data":"    )\n"}
+,{"stream_name":"stdout","time":64.370469176,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 662, in register_plugin\n"}
+,{"stream_name":"stdout","time":64.370473123,"data":"    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)\n"}
+,{"stream_name":"stdout","time":64.370476873,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jaxlib/xla_client.py\", line 115, in load_pjrt_plugin_dynamically\n"}
+,{"stream_name":"stdout","time":64.370480526,"data":"    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)\n"}
+,{"stream_name":"stdout","time":64.370564165,"data":"           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.370579321,"data":"jax.errors.JaxRuntimeError: ALREADY_EXISTS: PJRT_Api already exists for device type cuda\n"}
+,{"stream_name":"stdout","time":64.377230628,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":64.377822301,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 851, in backends\n"}
+,{"stream_name":"stdout","time":64.377838972,"data":"    backend = _init_backend(platform)\n"}
+,{"stream_name":"stdout","time":64.377843438,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 935, in _init_backend\n"}
+,{"stream_name":"stdout","time":64.377847275,"data":"    backend = registration.factory()\n"}
+,{"stream_name":"stdout","time":64.377850972,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 588, in make_pjrt_c_api_client\n"}
+,{"stream_name":"stdout","time":64.377854743,"data":"    return xla_client.make_c_api_client(plugin_name, updated_options, None)\n"}
+,{"stream_name":"stdout","time":64.377940996,"data":"           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.377951135,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jaxlib/xla_client.py\", line 160, in make_c_api_client\n"}
+,{"stream_name":"stdout","time":64.377955668,"data":"    return _xla.get_c_api_client(\n"}
+,{"stream_name":"stdout","time":64.377966186,"data":"           ~~~~~~~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":64.377970352,"data":"        plugin_name,\n"}
+,{"stream_name":"stdout","time":64.377995937,"data":"        ^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.378000443,"data":"    ...\u003c4 lines\u003e...\n"}
+,{"stream_name":"stdout","time":64.378005102,"data":"        sort_devices_by_process_index,\n"}
+,{"stream_name":"stdout","time":64.37800917,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.378013274,"data":"    )\n"}
+,{"stream_name":"stdout","time":64.378017917,"data":"    ^\n"}
+,{"stream_name":"stdout","time":64.378041458,"data":"jax.errors.JaxRuntimeError: INVALID_ARGUMENT: Unexpected option name passed to PJRT_Client_Create: memory_fraction_policy\n"}
+,{"stream_name":"stdout","time":64.378047013,"data":"\n"}
+,{"stream_name":"stdout","time":64.378051455,"data":"During handling of the above exception, another exception occurred:\n"}
+,{"stream_name":"stdout","time":64.378073548,"data":"\n"}
+,{"stream_name":"stdout","time":64.378077153,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":64.378683364,"data":"  File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":64.378701276,"data":"    import jax, mujoco, brax; print(jax.devices(), mujoco.__version__, brax.__version__)\n"}
+,{"stream_name":"stdout","time":64.378706737,"data":"                                    ~~~~~~~~~~~^^\n"}
+,{"stream_name":"stdout","time":64.378710844,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 1049, in devices\n"}
+,{"stream_name":"stdout","time":64.378715163,"data":"    return get_backend(backend).devices()\n"}
+,{"stream_name":"stdout","time":64.378719321,"data":"           ~~~~~~~~~~~^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":64.378820678,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 983, in get_backend\n"}
+,{"stream_name":"stdout","time":64.378828572,"data":"    return _get_backend_uncached(platform)\n"}
+,{"stream_name":"stdout","time":64.378832806,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 962, in _get_backend_uncached\n"}
+,{"stream_name":"stdout","time":64.378837649,"data":"    bs = backends()\n"}
+,{"stream_name":"stdout","time":64.378842201,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/xla_bridge.py\", line 867, in backends\n"}
+,{"stream_name":"stdout","time":64.378846906,"data":"    raise RuntimeError(err_msg)\n"}
+,{"stream_name":"stdout","time":64.378851577,"data":"RuntimeError: Unable to initialize backend 'cuda': INVALID_ARGUMENT: Unexpected option name passed to PJRT_Client_Create: memory_fraction_policy (you may need to uninstall the failing plugin package, or set JAX_PLATFORMS=cpu to skip this backend.)\n"}
+,{"stream_name":"stdout","time":64.380789924,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":64.380802062,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":68.50857351,"data":"\u003e\u003e python snake_rl.py --smoke\n"}
+,{"stream_name":"stdout","time":68.730822547,"data":"/usr/local/lib/python3.13/dist-packages/jaxlib/plugin_support.py:99: RuntimeWarning: JAX plugin jax_cuda13_plugin version 0.11.1 is installed, but it is not compatible with the installed jaxlib version 0.12.1, so it will not be used.\n"}
+,{"stream_name":"stdout","time":68.730854554,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":70.642870003,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":70.642898748,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":70.643135479,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":70.643340291,"data":"  File \"/kaggle/working/snake_rl.py\", line 34, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":70.643372454,"data":"    from brax.training import distribution, networks, specs\n"}
+,{"stream_name":"stdout","time":70.643376707,"data":"ImportError: cannot import name 'specs' from 'brax.training' (/usr/local/lib/python3.13/dist-packages/brax/training/__init__.py)\n"}
+,{"stream_name":"stdout","time":70.935080838,"data":"EXIT 1\n"}
+,{"stream_name":"stderr","time":72.975612678,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":72.975659952,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":73.200012582,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":73.200034711,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":73.950295078,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":74.829088271,"data":"[NbConvertApp] Writing 278354 bytes to __results__.html\n"}
+]

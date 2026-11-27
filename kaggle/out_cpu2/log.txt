@@ -1,0 +1,38 @@
+>> pip install -q -U jax mujoco mujoco-mjx brax "imageio[ffmpeg]" 2>&1 | tail -3
+ydf 0.15.0 requires protobuf<7.0.0,>=5.29.1, but you have protobuf 7.36.2 which is incompatible.
+numba 0.61.2 requires numpy<2.3,>=1.24, but you have numpy 2.5.5 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+>> python -c 'import jax, mujoco, brax; print(jax.devices(), mujoco.__version__, brax.__version__)'
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+[CpuDevice(id=0)] 4.0.1 0.14.2
+>> python snake_rl.py --smoke
+Failed to import warp: No module named 'warp'
+Failed to import mujoco_warp: No module named 'warp'
+9 nodes / 21 actuators: env ok, shared weights ok
+12 nodes / 30 actuators: env ok, shared weights ok
+robot: 9 nodes, 21 actuators, 6 tetrahedral sections
+Traceback (most recent call last):
+  File "/kaggle/working/snake_rl.py", line 305, in <module>
+    smoke()
+    ~~~~~^^
+  File "/kaggle/working/snake_rl.py", line 290, in smoke
+    train(9, steps=200_000, num_envs=128, out="smoke_out")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/working/snake_rl.py", line 226, in train
+    _, params, _ = ppo.train(
+                   ~~~~~~~~~^
+        environment=env, num_timesteps=steps, num_evals=20, episode_length=EPISODE_LEN,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        network_factory=make_networks, randomization_fn=domain_randomize,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        progress_fn=progress, policy_params_fn=save, **extra)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/brax/training/agents/ppo/train.py", line 756, in train
+    training_state = jax.device_put_replicated(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/jax/_src/deprecations.py", line 54, in getattr
+    raise AttributeError(message)
+AttributeError: jax.device_put_replicated is deprecated; use jax.device_put instead. See https://docs.jax.dev/en/latest/migrate_pmap.html#drop-in-replacements for a drop-in replacement.
+EXIT 1

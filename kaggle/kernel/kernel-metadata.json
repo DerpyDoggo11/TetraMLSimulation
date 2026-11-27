@@ -1,0 +1,13 @@
+{
+  "id": "vaughnrs/tetrasnake-rl",
+  "title": "tetrasnake-rl",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["vaughnrs/tetrasnake"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

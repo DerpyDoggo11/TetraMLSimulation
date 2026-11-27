@@ -1,0 +1,89 @@
+[{"stream_name":"stdout","time":1.010812407,"data":"\u003e\u003e pip install -q -U \"jax\u003c0.12\" mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":24.229013851,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":24.229049641,"data":"dopamine-rl 4.1.2 requires gym\u003c=0.25.2, but you have gym 0.26.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.229056193,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.558525851,"data":"\u003e\u003e python -c 'import jax, mujoco, brax; print(jax.devices(), jax.__version__, mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":30.78554568,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":30.785575135,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":30.785580446,"data":"[CpuDevice(id=0)] 0.11.2 4.0.1 0.14.2\n"}
+,{"stream_name":"stdout","time":31.214982374,"data":"\u003e\u003e python snake_rl.py --smoke\n"}
+,{"stream_name":"stdout","time":112.189553888,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":112.189584204,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":112.189589311,"data":"9 nodes / 21 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":112.189595215,"data":"12 nodes / 30 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":112.189600814,"data":"robot: 9 nodes, 21 actuators, 6 tetrahedral sections\n"}
+,{"stream_name":"stdout","time":112.190559662,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":112.193716372,"data":"  File \"/kaggle/working/snake_rl.py\", line 329, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":112.193738228,"data":"    smoke()\n"}
+,{"stream_name":"stdout","time":112.193744343,"data":"    ~~~~~^^\n"}
+,{"stream_name":"stdout","time":112.193750044,"data":"  File \"/kaggle/working/snake_rl.py\", line 314, in smoke\n"}
+,{"stream_name":"stdout","time":112.193756156,"data":"    train(9, steps=200_000, num_envs=128, out=\"smoke_out\")\n"}
+,{"stream_name":"stdout","time":112.193762791,"data":"    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.193768652,"data":"  File \"/kaggle/working/snake_rl.py\", line 250, in train\n"}
+,{"stream_name":"stdout","time":112.193774382,"data":"    _, params, _ = ppo.train(\n"}
+,{"stream_name":"stdout","time":112.193788789,"data":"                   ~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":112.1937951,"data":"        environment=env, num_timesteps=steps, num_evals=20, episode_length=EPISODE_LEN,\n"}
+,{"stream_name":"stdout","time":112.193807278,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.193813487,"data":"    ...\u003c3 lines\u003e...\n"}
+,{"stream_name":"stdout","time":112.19384472,"data":"        network_factory=make_networks, randomization_fn=domain_randomize,\n"}
+,{"stream_name":"stdout","time":112.193850476,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.193856415,"data":"        progress_fn=progress, policy_params_fn=save, **extra)\n"}
+,{"stream_name":"stdout","time":112.193862304,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.193888459,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/agents/ppo/train.py\", line 787, in train\n"}
+,{"stream_name":"stdout","time":112.193894252,"data":"    metrics = evaluator.run_evaluation(\n"}
+,{"stream_name":"stdout","time":112.193898975,"data":"        _unpmap((\n"}
+,{"stream_name":"stdout","time":112.193903545,"data":"    ...\u003c4 lines\u003e...\n"}
+,{"stream_name":"stdout","time":112.193908315,"data":"        training_metrics={},\n"}
+,{"stream_name":"stdout","time":112.19391296,"data":"    )\n"}
+,{"stream_name":"stdout","time":112.193917648,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/acting.py\", line 146, in run_evaluation\n"}
+,{"stream_name":"stdout","time":112.193922799,"data":"    eval_state = self._generate_eval_unroll(\n"}
+,{"stream_name":"stdout","time":112.193927492,"data":"        self._eval_state_to_donate, policy_params, unroll_key\n"}
+,{"stream_name":"stdout","time":112.193932142,"data":"    )\n"}
+,{"stream_name":"stdout","time":112.193936535,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/acting.py\", line 123, in generate_eval_unroll\n"}
+,{"stream_name":"stdout","time":112.193941002,"data":"    return generate_unroll(\n"}
+,{"stream_name":"stdout","time":112.193945148,"data":"           ~~~~~~~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":112.193949147,"data":"        eval_env,\n"}
+,{"stream_name":"stdout","time":112.193953675,"data":"        ^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.193958048,"data":"    ...\u003c3 lines\u003e...\n"}
+,{"stream_name":"stdout","time":112.193962902,"data":"        unroll_length=episode_length // action_repeat,\n"}
+,{"stream_name":"stdout","time":112.193967495,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.19397199,"data":"    )[0]\n"}
+,{"stream_name":"stdout","time":112.19397629,"data":"    ^\n"}
+,{"stream_name":"stdout","time":112.194005897,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/acting.py\", line 73, in generate_unroll\n"}
+,{"stream_name":"stdout","time":112.194011376,"data":"    (final_state, _), data = jax.lax.scan(\n"}
+,{"stream_name":"stdout","time":112.194015838,"data":"                             ~~~~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":112.194020278,"data":"        f_jit, (env_state, key), (), length=unroll_length\n"}
+,{"stream_name":"stdout","time":112.194024778,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.194029532,"data":"    )\n"}
+,{"stream_name":"stdout","time":112.194033475,"data":"    ^\n"}
+,{"stream_name":"stdout","time":112.19403775,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/acting.py\", line 67, in f\n"}
+,{"stream_name":"stdout","time":112.194042258,"data":"    nstate, transition = actor_step(\n"}
+,{"stream_name":"stdout","time":112.194046788,"data":"                         ~~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":112.194050802,"data":"        env, state, policy, current_key, extra_fields=extra_fields\n"}
+,{"stream_name":"stdout","time":112.194055449,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.194060177,"data":"    )\n"}
+,{"stream_name":"stdout","time":112.194064303,"data":"    ^\n"}
+,{"stream_name":"stdout","time":112.194068147,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/acting.py\", line 42, in actor_step\n"}
+,{"stream_name":"stdout","time":112.194073033,"data":"    nstate = env.step(env_state, actions)\n"}
+,{"stream_name":"stdout","time":112.19408264,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py\", line 200, in step\n"}
+,{"stream_name":"stdout","time":112.194087805,"data":"    nstate = self.env.step(state, action)\n"}
+,{"stream_name":"stdout","time":112.194092248,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py\", line 144, in step\n"}
+,{"stream_name":"stdout","time":112.194097352,"data":"    state = self.env.step(state, action)\n"}
+,{"stream_name":"stdout","time":112.194101745,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/envs/wrappers/training.py\", line 103, in step\n"}
+,{"stream_name":"stdout","time":112.194106582,"data":"    state, rewards = jax.lax.scan(f, state, (), self.action_repeat)\n"}
+,{"stream_name":"stdout","time":112.194111582,"data":"                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":112.194116327,"data":"TypeError: scan body function carry input and carry output must have the same pytree structure, but they differ:\n"}
+,{"stream_name":"stdout","time":112.194121332,"data":"\n"}
+,{"stream_name":"stdout","time":112.194126885,"data":"The input carry component state.metrics is a \u003cclass 'dict'\u003e with 3 children but the corresponding component of the carry output is a \u003cclass 'dict'\u003e with 2 children, so the numbers of children do not match, with the symmetric difference of key sets: {'reward'}.\n"}
+,{"stream_name":"stdout","time":112.194134082,"data":"\n"}
+,{"stream_name":"stdout","time":112.194138545,"data":"Revise the function so that the carry output has the same pytree structure as the carry input.\n"}
+,{"stream_name":"stdout","time":112.19414617,"data":"--------------------\n"}
+,{"stream_name":"stdout","time":112.19415107,"data":"For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.\n"}
+,{"stream_name":"stdout","time":113.256930296,"data":"EXIT 1\n"}
+,{"stream_name":"stderr","time":116.098740538,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":116.098779798,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":116.412652766,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":116.412691094,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":117.371686874,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":118.628713026,"data":"[NbConvertApp] Writing 279256 bytes to __results__.html\n"}
+]

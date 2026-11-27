@@ -1,0 +1,53 @@
+[{"stream_name":"stdout","time":0.960893611,"data":"\u003e\u003e pip install -q -U jax mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":28.605046737,"data":"ydf 0.15.0 requires protobuf\u003c7.0.0,\u003e=5.29.1, but you have protobuf 7.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":28.605081207,"data":"numba 0.61.2 requires numpy\u003c2.3,\u003e=1.24, but you have numpy 2.5.5 which is incompatible.\n"}
+,{"stream_name":"stdout","time":28.60508708,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":28.922777054,"data":"\u003e\u003e python -c 'import jax, mujoco, brax; print(jax.devices(), mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":36.030454594,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":36.030491561,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":36.030496862,"data":"[CpuDevice(id=0)] 4.0.1 0.14.2\n"}
+,{"stream_name":"stdout","time":36.482665185,"data":"\u003e\u003e python snake_rl.py --smoke\n"}
+,{"stream_name":"stdout","time":104.489888136,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":104.489928334,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":104.489935521,"data":"9 nodes / 21 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":104.489941775,"data":"12 nodes / 30 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":104.489947666,"data":"robot: 9 nodes, 21 actuators, 6 tetrahedral sections\n"}
+,{"stream_name":"stdout","time":104.493320256,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":104.496122468,"data":"  File \"/kaggle/working/snake_rl.py\", line 303, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":104.496151466,"data":"    smoke()\n"}
+,{"stream_name":"stdout","time":104.496159364,"data":"    ~~~~~^^\n"}
+,{"stream_name":"stdout","time":104.496166455,"data":"  File \"/kaggle/working/snake_rl.py\", line 288, in smoke\n"}
+,{"stream_name":"stdout","time":104.496173417,"data":"    train(9, steps=200_000, num_envs=128, out=\"smoke_out\")\n"}
+,{"stream_name":"stdout","time":104.49618083,"data":"    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":104.496187741,"data":"  File \"/kaggle/working/snake_rl.py\", line 224, in train\n"}
+,{"stream_name":"stdout","time":104.496194747,"data":"    _, params, _ = ppo.train(\n"}
+,{"stream_name":"stdout","time":104.4962019,"data":"                   ~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":104.496208838,"data":"        environment=env, num_timesteps=steps, num_evals=20, episode_length=EPISODE_LEN,\n"}
+,{"stream_name":"stdout","time":104.496284088,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":104.496292151,"data":"    ...\u003c3 lines\u003e...\n"}
+,{"stream_name":"stdout","time":104.496300018,"data":"        network_factory=make_networks, randomization_fn=domain_randomize,\n"}
+,{"stream_name":"stdout","time":104.496307265,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":104.496313951,"data":"        progress_fn=progress, policy_params_fn=save, **extra)\n"}
+,{"stream_name":"stdout","time":104.496321176,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":104.49632806299999,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/agents/ppo/train.py\", line 442, in train\n"}
+,{"stream_name":"stdout","time":104.496355317,"data":"    ppo_network = network_factory(\n"}
+,{"stream_name":"stdout","time":104.496360718,"data":"        obs_shape, env.action_size, preprocess_observations_fn=normalize\n"}
+,{"stream_name":"stdout","time":104.496365457,"data":"    )\n"}
+,{"stream_name":"stdout","time":104.496370197,"data":"  File \"/kaggle/working/snake_rl.py\", line 181, in make_networks\n"}
+,{"stream_name":"stdout","time":104.49637509,"data":"    dummy = jp.zeros((1, obs_size))\n"}
+,{"stream_name":"stdout","time":104.496379663,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/numpy/array_creation.py\", line 92, in zeros\n"}
+,{"stream_name":"stdout","time":104.496384704,"data":"    shape = canonicalize_shape(shape)\n"}
+,{"stream_name":"stdout","time":104.496389347,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/numpy/array_creation.py\", line 46, in canonicalize_shape\n"}
+,{"stream_name":"stdout","time":104.496394398,"data":"    return core.canonicalize_shape(shape, context)\n"}
+,{"stream_name":"stdout","time":104.496399108,"data":"           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":104.496403763,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/core.py\", line 2091, in canonicalize_shape\n"}
+,{"stream_name":"stdout","time":104.496417876,"data":"    raise _invalid_shape_error(shape, context)\n"}
+,{"stream_name":"stdout","time":104.496422735,"data":"TypeError: Shapes must be 1D sequences of concrete values of integer type, got (1, (162,)).\n"}
+,{"stream_name":"stdout","time":105.333993114,"data":"EXIT 1\n"}
+,{"stream_name":"stderr","time":108.166857364,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":108.166909788,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":108.490522399,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":108.490551341,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":109.469072193,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":110.758323693,"data":"[NbConvertApp] Writing 279230 bytes to __results__.html\n"}
+]

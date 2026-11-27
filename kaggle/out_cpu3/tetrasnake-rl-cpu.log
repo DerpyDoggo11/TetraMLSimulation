@@ -1,0 +1,45 @@
+[{"stream_name":"stdout","time":1.185214996,"data":"\u003e\u003e pip install -q -U \"jax\u003c0.12\" mujoco mujoco-mjx brax \"imageio[ffmpeg]\" 2\u003e\u00261 | tail -3\n"}
+,{"stream_name":"stdout","time":28.954379044,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":28.954482746,"data":"dopamine-rl 4.1.2 requires gym\u003c=0.25.2, but you have gym 0.26.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":28.954491712,"data":"moviepy 1.0.3 requires decorator\u003c5.0,\u003e=4.0.2, but you have decorator 5.3.1 which is incompatible.\n"}
+,{"stream_name":"stdout","time":29.182578868,"data":"\u003e\u003e python -c 'import jax, mujoco, brax; print(jax.devices(), mujoco.__version__, brax.__version__)'\n"}
+,{"stream_name":"stdout","time":35.64236273,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":35.642399641,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":35.642406401,"data":"[CpuDevice(id=0)] 4.0.1 0.14.2\n"}
+,{"stream_name":"stdout","time":36.179901236,"data":"\u003e\u003e python snake_rl.py --smoke\n"}
+,{"stream_name":"stdout","time":102.863033374,"data":"Failed to import warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":102.863075762,"data":"Failed to import mujoco_warp: No module named 'warp'\n"}
+,{"stream_name":"stdout","time":102.863082362,"data":"9 nodes / 21 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":102.863087945,"data":"12 nodes / 30 actuators: env ok, shared weights ok\n"}
+,{"stream_name":"stdout","time":102.863093388,"data":"robot: 9 nodes, 21 actuators, 6 tetrahedral sections\n"}
+,{"stream_name":"stdout","time":102.865391518,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stdout","time":102.866742977,"data":"  File \"/kaggle/working/snake_rl.py\", line 305, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":102.866766484,"data":"    smoke()\n"}
+,{"stream_name":"stdout","time":102.866772547,"data":"    ~~~~~^^\n"}
+,{"stream_name":"stdout","time":102.866826369,"data":"  File \"/kaggle/working/snake_rl.py\", line 290, in smoke\n"}
+,{"stream_name":"stdout","time":102.866831982,"data":"    train(9, steps=200_000, num_envs=128, out=\"smoke_out\")\n"}
+,{"stream_name":"stdout","time":102.866837175,"data":"    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":102.866842955,"data":"  File \"/kaggle/working/snake_rl.py\", line 226, in train\n"}
+,{"stream_name":"stdout","time":102.86684823,"data":"    _, params, _ = ppo.train(\n"}
+,{"stream_name":"stdout","time":102.866853221,"data":"                   ~~~~~~~~~^\n"}
+,{"stream_name":"stdout","time":102.866858164,"data":"        environment=env, num_timesteps=steps, num_evals=20, episode_length=EPISODE_LEN,\n"}
+,{"stream_name":"stdout","time":102.866863319,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":102.866868309,"data":"    ...\u003c3 lines\u003e...\n"}
+,{"stream_name":"stdout","time":102.866897539,"data":"        network_factory=make_networks, randomization_fn=domain_randomize,\n"}
+,{"stream_name":"stdout","time":102.866905169,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":102.86691041,"data":"        progress_fn=progress, policy_params_fn=save, **extra)\n"}
+,{"stream_name":"stdout","time":102.866915245,"data":"        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":102.866939992,"data":"  File \"/usr/local/lib/python3.13/dist-packages/brax/training/agents/ppo/train.py\", line 756, in train\n"}
+,{"stream_name":"stdout","time":102.866944935,"data":"    training_state = jax.device_put_replicated(\n"}
+,{"stream_name":"stdout","time":102.86694866,"data":"                     ^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stdout","time":102.866952607,"data":"  File \"/usr/local/lib/python3.13/dist-packages/jax/_src/deprecations.py\", line 54, in getattr\n"}
+,{"stream_name":"stdout","time":102.866957742,"data":"    raise AttributeError(message)\n"}
+,{"stream_name":"stdout","time":102.866961513,"data":"AttributeError: jax.device_put_replicated is deprecated; use jax.device_put instead. See https://docs.jax.dev/en/latest/migrate_pmap.html#drop-in-replacements for a drop-in replacement.\n"}
+,{"stream_name":"stdout","time":103.999500706,"data":"EXIT 1\n"}
+,{"stream_name":"stderr","time":106.704134769,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":106.704190373,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":107.013981776,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":107.014013618,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":107.970504431,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":109.278378733,"data":"[NbConvertApp] Writing 279239 bytes to __results__.html\n"}
+]
