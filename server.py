@@ -240,6 +240,7 @@ def main():
     ap.add_argument("--envs", type=int, default=256)
     ap.add_argument("--interval", type=float, default=300.0)
     ap.add_argument("--port", type=int, default=8787)
+    ap.add_argument("--host", default="0.0.0.0", help="bind address (0.0.0.0 for tailnet access + Funnel)")
     ap.add_argument("--autostart", action="store_true")
     a = ap.parse_args()
     project = os.path.abspath(a.project)
@@ -265,9 +266,9 @@ def main():
     if a.autostart:
         control("start", "all")
         print("autostarted:", {n: running(n) for n in JOBS})
-    print(f"manager serving on http://localhost:{a.port}  jobs={list(JOBS)}")
+    print(f"manager serving on http://{a.host}:{a.port}  jobs={list(JOBS)}")
     try:
-        ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
+        ThreadingHTTPServer((a.host, a.port), H).serve_forever()
     finally:
         control("stop", "all")
 
