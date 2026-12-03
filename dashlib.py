@@ -1,8 +1,56 @@
-"""Shared helpers for the live dashboard server: progress parsing + machine telemetry."""
+"""Shared helpers for the live dashboard server: progress parsing + robot/training/machine details."""
 import csv
 import os
 import socket
 import subprocess
+
+import tetrasnake as T       # plain numpy/scipy module (no jax) -> cheap for the server
+import traincfg
+
+
+def _f(s):
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def robot_info(nodes):
+    """Static physical description of an n-node tetrahelix robot."""
+    edges = T.chain_edges(nodes)
+    return {
+        "nodes": nodes,
+        "actuators": len(edges),            # lead-screw linear actuators = 3n-6
+        "sections": nodes - 3,              # tetrahedral sections
+        "topology": "Boerdijk-Coxeter tetrahelix (edges i->i+1,i+2,i+3)",
+        "node_spacing_cm": [round(T.L_MIN * 100, 1), round(T.L_MAX * 100, 1)],
+        "stroke_mm": round(T.STROKE * 1000, 1),
+        "screw_speed_mm_s": round(T.MAX_SPEED * 1000, 1),
+        "actuator_force_N": T.F_MAX,
+        "dof": 6 + 3 * len(edges) + len(edges),  # body freejoint(6) + ball joints(3/act) + slides(1/act)
+    }
+
+
+def training_info(rows, target_steps, best=None):
+    """Live training summary derived from the progress rows."""
+    if not rows:
+        return {"algo": traincfg.PPO["algo"], "steps": 0, "target_steps": target_steps, "ppo": traincfg.PPO}
+    last = rows[-1]
+    spm = eta_min = None
+    if len(rows) >= 2 and rows[-1]["minutes"] - rows[-2]["minutes"] > 0:
+        spm = round((rows[-1]["steps"] - rows[-2]["steps"]) / (rows[-1]["minutes"] - rows[-2]["minutes"]))
+        if spm > 0 and target_steps:
+            eta_min = round(max(0, target_steps - last["steps"]) / spm)
+    if best is None:
+        best = max((r["reward"] for r in rows), default=None)
+    return {
+        "algo": traincfg.PPO["algo"], "ppo": traincfg.PPO,
+        "steps": last["steps"], "target_steps": target_steps,
+        "pct": round(100 * last["steps"] / target_steps, 1) if target_steps else None,
+        "minutes": last["minutes"], "steps_per_min": spm, "eta_min": eta_min,
+        "reward": last["reward"], "best_reward": round(best, 2) if best is not None else None,
+        "progress_m": last["progress_m"], "collision": last.get("collision"), "speed": last.get("speed"),
+    }
 
 _CPU_MODEL = None
 _PREV_CPU = None
@@ -17,7 +65,8 @@ def read_progress(out):
         for row in csv.DictReader(f):
             try:
                 rows.append({"steps": int(float(row["env_steps"])), "minutes": float(row["minutes"]),
-                             "reward": float(row["episode_reward"]), "progress_m": float(row["progress_m"])})
+                             "reward": float(row["episode_reward"]), "progress_m": float(row["progress_m"]),
+                             "collision": _f(row.get("collision")), "speed": _f(row.get("speed"))})
             except (ValueError, KeyError):
                 pass
     return rows

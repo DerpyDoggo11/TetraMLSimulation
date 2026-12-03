@@ -1,8 +1,7 @@
-// Tetra DRL dashboard — polls /progress.json (multi-run + machine telemetry), draws per-run charts,
-// machine panel, and videos. Everything is served live from the box via the Cloudflare tunnel.
+// Tetra DRL dashboard — live multi-run telemetry + web control (start/stop/restart), served from
+// the box via Tailscale Funnel. Polls /progress.json; POSTs /control for the buttons.
 const C = { nord3:'#4c566a', frost:'#88c0d0', green:'#a3be8c', grid:'rgba(216,222,233,.08)', txt:'#d8dee9' };
-Chart.defaults.color = C.txt;
-Chart.defaults.borderColor = C.grid;
+Chart.defaults.color = C.txt; Chart.defaults.borderColor = C.grid;
 const COLORS = ['#88c0d0', '#a3be8c', '#b48ead', '#ebcb8b'];
 
 const stat = (k, v) => `<div><span class="k">${k}</span><b>${v}</b></div>`;
@@ -10,6 +9,15 @@ const fmt = n => n == null ? '—' : n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e
 const bar = (cls, pct, label) =>
   `<div class="meter"><div class="lab"><span>${cls.toUpperCase()}</span><span>${label}</span></div>
    <div class="bar"><span class="${cls}" style="width:${Math.max(0,Math.min(100,pct))}%"></span></div></div>`;
+
+async function postControl(action, target) {
+  try { await fetch(`control?action=${action}&target=${target}`, { method: 'POST' }); } catch (e) {}
+  setTimeout(refresh, 400);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]');
+  if (b) { b.disabled = true; postControl(b.dataset.a, b.dataset.t).finally(() => b.disabled = false); }
+});
 
 function renderMachine(m) {
   const host = document.getElementById('host'), box = document.getElementById('machine');
@@ -19,64 +27,82 @@ function renderMachine(m) {
   (m.gpus || []).forEach(g => {
     const memPct = g.mem_total ? 100 * g.mem_used / g.mem_total : 0;
     const powPct = g.power_max ? 100 * g.power / g.power_max : 0;
-    html += `<div class="gpu">
-      <div class="top"><b>GPU${g.i} ${g.name || ''}</b><span>${g.temp ?? '—'}°C · ${g.power ?? '—'}/${g.power_max ?? '—'} W</span></div>
+    html += `<div class="gpu"><div class="top"><b>GPU${g.i} ${g.name || ''}</b>
+        <span>${g.temp ?? '—'}°C · ${g.power ?? '—'}/${g.power_max ?? '—'} W</span></div>
       <div class="meters">${bar('util', g.util ?? 0, (g.util ?? '—') + '%')}
         ${bar('mem', memPct, `${g.mem_used ?? '—'}/${g.mem_total ?? '—'} MiB`)}
-        ${bar('temp', (g.temp ?? 0) / 95 * 100, (g.temp ?? '—') + '°C')}
+        ${bar('temp', (g.temp ?? 0)/95*100, (g.temp ?? '—') + '°C')}
         ${bar('pow', powPct, (powPct ? powPct.toFixed(0) : '—') + '%')}</div></div>`;
   });
   const cpu = m.cpu || {}, ram = m.ram || {};
   html += `<div class="sysrow">
     ${stat('CPU', (cpu.pct != null ? cpu.pct + '%' : '—') + (cpu.cores ? ' /' + cpu.cores + 'c' : ''))}
     ${stat('load', cpu.load1 ?? '—')} ${stat('RAM', ram.total_gb ? `${ram.used_gb}/${ram.total_gb} GB` : '—')}
-    ${stat('uptime', m.uptime_h != null ? m.uptime_h + ' h' : '—')}
-    ${stat('CPU model', cpu.model || '—')}</div>`;
+    ${stat('uptime', m.uptime_h != null ? m.uptime_h + ' h' : '—')} ${stat('CPU model', cpu.model || '—')}</div>`;
   box.innerHTML = html;
 }
 
-const charts = {};   // run dir -> Chart
-const vsrc = {};     // run dir -> current video src
+const charts = {}, vsrc = {};
 function runCard(r, i) {
   const box = document.getElementById('runs');
   let el = document.getElementById('run_' + r.dir);
   if (!el) {
     el = document.createElement('section'); el.className = 'card'; el.id = 'run_' + r.dir;
-    el.innerHTML = `<h2>${r.name} <span class="sub">${r.nodes ? r.nodes + ' nodes' : ''}</span>
-        <span class="sub" id="rstat_${r.dir}"></span></h2>
+    el.innerHTML = `<div class="rhead"><h2>${r.name} <span class="dot" id="rdot_${r.dir}"></span></h2>
+        <div class="controls">
+          <button class="go" data-a="start" data-t="train${r.nodes}">▶</button>
+          <button class="warn" data-a="restart" data-t="train${r.nodes}">⟳</button>
+          <button class="stop" data-a="stop" data-t="train${r.nodes}">■</button></div></div>
+      <div class="stats" id="rtrain_${r.dir}"></div>
+      <div class="robot" id="rrobot_${r.dir}"></div>
       <video id="rvid_${r.dir}" autoplay loop muted playsinline></video>
       <div class="thumbs" id="rthumbs_${r.dir}"></div>
-      <div class="chart"><canvas id="rchart_${r.dir}"></canvas></div>`;
+      <div class="chart"><canvas id="rchart_${r.dir}"></canvas></div>
+      <details class="ppo"><summary>PPO config</summary><div class="stats" id="rppo_${r.dir}"></div></details>`;
     box.appendChild(el);
     charts[r.dir] = new Chart(document.getElementById('rchart_' + r.dir), {
-      type: 'line',
-      data: { datasets: [
+      type: 'line', data: { datasets: [
         { label: 'reward', yAxisID: 'y', data: [], borderColor: COLORS[i % 4], borderWidth: 2, pointRadius: 0, tension: .25 },
         { label: 'closed (m)', yAxisID: 'y1', data: [], borderColor: C.green, borderWidth: 1.5, pointRadius: 0, tension: .25, borderDash: [4,3] }] },
       options: { animation: false, maintainAspectRatio: false,
         scales: { x: { type: 'linear', ticks: { maxTicksLimit: 6, callback: v => v>=1e6?(v/1e6)+'M':v>=1e3?(v/1e3)+'k':v } },
-                  y: { position: 'left', grid: { color: C.grid } },
-                  y1: { position: 'right', grid: { display: false } } },
+                  y: { position: 'left', grid: { color: C.grid } }, y1: { position: 'right', grid: { display: false } } },
         plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } } } });
   }
-  const L = r.latest || {};
-  document.getElementById('rstat_' + r.dir).textContent =
-    `step ${fmt(L.steps)} · reward ${L.reward != null ? L.reward.toFixed(1) : '—'} · closed ${L.progress_m != null ? L.progress_m.toFixed(3) : '—'} m`;
-  const H = r.history || [];
-  charts[r.dir].data.datasets[0].data = H.map(x => ({ x: x.steps, y: x.reward }));
-  charts[r.dir].data.datasets[1].data = H.map(x => ({ x: x.steps, y: x.progress_m }));
+  document.getElementById('rdot_' + r.dir).className = 'dot' + (r.active ? ' on' : '');
+  const t = r.training || {}, L = r.latest || {};
+  document.getElementById('rtrain_' + r.dir).innerHTML =
+    stat('status', r.active ? 'TRAINING' : 'stopped') +
+    stat('steps', `${fmt(t.steps)} / ${fmt(t.target_steps)}${t.pct != null ? ' ('+t.pct+'%)' : ''}`) +
+    stat('steps/min', fmt(t.steps_per_min)) + stat('ETA', t.eta_min != null ? t.eta_min+' min' : '—') +
+    stat('elapsed', t.minutes != null ? t.minutes.toFixed(0)+' min' : '—') +
+    stat('reward', t.reward != null ? t.reward.toFixed(1) : '—') +
+    stat('best', t.best_reward ?? '—') +
+    stat('closed (m)', t.progress_m != null ? t.progress_m.toFixed(3) : '—') +
+    stat('collision', t.collision != null ? t.collision.toFixed(4) : '—') +
+    stat('speed m/s', t.speed != null ? t.speed.toFixed(4) : '—');
+  const rb = r.robot;
+  document.getElementById('rrobot_' + r.dir).innerHTML = !rb ? '' :
+    stat('nodes', rb.nodes) + stat('actuators', rb.actuators) + stat('sections', rb.sections) +
+    stat('stroke', rb.stroke_mm + ' mm') + stat('node gap', rb.node_spacing_cm.join('–') + ' cm') +
+    stat('screw spd', rb.screw_speed_mm_s + ' mm/s') + stat('DOF', rb.dof) + stat('force', rb.actuator_force_N + ' N');
+  const ppo = t.ppo || {};
+  document.getElementById('rppo_' + r.dir).innerHTML = Object.entries(ppo)
+    .map(([k, v]) => stat(k, v)).join('');
+  charts[r.dir].data.datasets[0].data = (r.history || []).map(x => ({ x: x.steps, y: x.reward }));
+  charts[r.dir].data.datasets[1].data = (r.history || []).map(x => ({ x: x.steps, y: x.progress_m }));
   charts[r.dir].update();
   const vids = r.videos || [], main = document.getElementById('rvid_' + r.dir);
   if (vids.length && vsrc[r.dir] !== vids[0]) {
     vsrc[r.dir] = vids[0]; main.src = vids[0] + '?' + Date.now();
     const strip = document.getElementById('rthumbs_' + r.dir); strip.innerHTML = '';
     vids.forEach((v, k) => {
-      const t = document.createElement('video');
-      t.src = v; t.muted = true; t.loop = true; t.autoplay = true; t.playsInline = true;
-      if (k === 0) t.classList.add('sel');
-      t.onclick = () => { main.src = v + '?' + Date.now();
-        strip.querySelectorAll('video').forEach(x => x.classList.remove('sel')); t.classList.add('sel'); };
-      strip.appendChild(t);
+      const tv = document.createElement('video');
+      tv.src = v; tv.muted = true; tv.loop = true; tv.autoplay = true; tv.playsInline = true;
+      if (k === 0) tv.classList.add('sel');
+      tv.onclick = () => { main.src = v + '?' + Date.now();
+        strip.querySelectorAll('video').forEach(x => x.classList.remove('sel')); tv.classList.add('sel'); };
+      strip.appendChild(tv);
     });
   }
 }
@@ -88,12 +114,15 @@ async function refresh() {
     renderMachine(p.machine);
     const runs = p.runs || [];
     const tot = runs.reduce((s, r) => s + ((r.latest && r.latest.steps) || 0), 0);
+    const act = Object.values(p.jobs || {}).filter(Boolean).length;
     document.getElementById('stats').innerHTML =
-      stat('runs', runs.length) + stat('total steps', fmt(tot)) +
-      stat('steps/min', fmt(p.machine && p.machine.train && p.machine.train.steps_per_min));
+      stat('jobs running', `${act}/${Object.keys(p.jobs || {}).length}`) +
+      stat('total steps', fmt(tot)) +
+      stat('steps/min', fmt(p.machine && p.machine.train && p.machine.train.steps_per_min)) +
+      stat('autostart', p.autostart ? 'on' : 'off');
     runs.forEach(runCard);
     document.getElementById('updated').textContent = 'updated ' + (p.updated || '');
   } catch (e) { document.getElementById('live').classList.remove('on'); }
 }
 refresh();
-setInterval(refresh, 15000);
+setInterval(refresh, 10000);

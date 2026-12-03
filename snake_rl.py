@@ -21,6 +21,8 @@ import inspect
 import os
 import time
 
+import traincfg
+
 os.environ.setdefault("MUJOCO_GL", "egl")
 os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.85")  # 4 GB headroom; env.sh overrides
 
@@ -323,15 +325,17 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length
     print(f"robot: {n_nodes} nodes, {env.action_size} actuators, {n_nodes - 3} tetrahedral sections")
     log = open(os.path.join(out, "progress.csv"), "w", newline="")
     writer = csv.writer(log)
-    writer.writerow(["env_steps", "minutes", "episode_reward", "progress_m"])
+    writer.writerow(["env_steps", "minutes", "episode_reward", "progress_m", "collision", "speed"])
 
     def progress(num_steps, metrics):
         r = float(metrics["eval/episode_reward"])
         p = float(metrics.get("eval/episode_progress", np.nan))
+        col = float(metrics.get("eval/episode_collision", np.nan))
+        spd = float(metrics.get("eval/episode_speed", np.nan))
         mins = (time.time() - t0) / 60
-        writer.writerow([num_steps, f"{mins:.1f}", f"{r:.2f}", f"{p:.3f}"])
+        writer.writerow([num_steps, f"{mins:.1f}", f"{r:.2f}", f"{p:.3f}", f"{col:.4f}", f"{spd:.4f}"])
         log.flush()
-        print(f"{num_steps:>11,d} steps  {mins:6.1f} min  reward {r:8.2f}  moved {p:6.3f} m toward goal", flush=True)
+        print(f"{num_steps:>11,d} steps  {mins:6.1f} min  reward {r:8.2f}  closed {p:6.3f} m  collide {col:7.4f}", flush=True)
 
     def save(step, make_policy, params):        # checkpoint at every eval (Kaggle sessions end at 12 h)
         brax_model.save_params(os.path.join(out, "policy_latest.params"), params)
@@ -347,9 +351,11 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length
                                                         # wrapper mutates env.sys with a tracer, which leaks
                                                         # into eval if eval_env defaults to the training env
         num_timesteps=steps, num_evals=num_evals, episode_length=episode_length,
-        normalize_observations=False, reward_scaling=0.1, action_repeat=1, unroll_length=20,
-        num_minibatches=32, num_updates_per_batch=4, discounting=0.98, learning_rate=3e-4,
-        entropy_cost=1e-2, num_envs=num_envs, batch_size=256, seed=0,
+        normalize_observations=False, reward_scaling=traincfg.PPO["reward_scaling"], action_repeat=1,
+        unroll_length=traincfg.PPO["unroll_length"], num_minibatches=traincfg.PPO["num_minibatches"],
+        num_updates_per_batch=traincfg.PPO["num_updates_per_batch"], discounting=traincfg.PPO["discounting"],
+        learning_rate=traincfg.PPO["learning_rate"], entropy_cost=traincfg.PPO["entropy_cost"],
+        num_envs=num_envs, batch_size=traincfg.PPO["batch_size"], seed=0,
         network_factory=make_networks, randomization_fn=domain_randomize,
         progress_fn=progress, policy_params_fn=save, **extra)
     path = os.path.join(out, "policy_final.params")

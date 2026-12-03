@@ -1,87 +1,73 @@
 # TetraMLSimulation — run & monitor guide
 
-Set-point DRL for the tetrahelix snake: it learns to crawl toward a 3-D target point while avoiding
-self-collision. Training runs on **GPU0**, a renderer makes videos on **GPU1**, and a tiny local
-server exposes a **live, password-protected dashboard** through a **Cloudflare Tunnel** — viewable on
-your phone or laptop with real-time machine telemetry (GPU/CPU/RAM/throughput), charts, and videos.
+Set-point DRL for the tetrahelix snake: it learns to crawl toward a 3-D target while avoiding
+self-collision. A **manager service** runs on boot, trains the **9-node robot on GPU0** and the
+**12-node on GPU1** (one run can't span both GPUs on this Pascal hardware), renders videos on the
+**CPU**, and serves a **live, password-protected dashboard** at a **stable Tailscale Funnel URL**.
+You control everything (Start / Stop / Restart) from the website — no SSH needed after setup.
 
 ## 0. One-time setup
 
-**Python env** (only if `.venv` is missing):
+**Python env** (if `.venv` is missing):
 ```bash
-cd ~/Projects/TetraMLSimulation
-uv venv --python 3.12
-uv pip install -r requirements.txt
+cd ~/Projects/TetraMLSimulation && uv venv --python 3.12 && uv pip install -r requirements.txt
 ```
 
-**Install cloudflared** (adds it to the system, no reboot):
+**Dashboard password** (fail-closed — the dashboard is locked until this exists):
 ```bash
-sudo cp ~/config-cf.nix /etc/nixos/configuration.nix && sudo nixos-rebuild switch
+echo 'DASH_PASSWORD=pick-a-password' | sudo tee /etc/tetra.env && sudo chmod 600 /etc/tetra.env
 ```
-(That file is your live config plus one line: `cloudflared` in `systemPackages`.)
 
-## 1. Start training + the live dashboard
+**Enable Tailscale Funnel** (one-time, in the Tailscale admin console → https://login.tailscale.com):
+- Access controls: make sure Funnel is allowed for this node (add the `funnel` node attribute), and
+- enable **MagicDNS + HTTPS certificates** (Settings → DNS). Your stable URL will be
+  `https://nixos.<your-tailnet>.ts.net`.
 
+**Install the services + apply:**
 ```bash
-cd ~/Projects/TetraMLSimulation
-export DASH_PASSWORD='pick-a-password'     # required; this gates the dashboard
-./launch.sh
+sudo cp ~/config-tetra.nix /etc/nixos/configuration.nix && sudo nixos-rebuild switch
 ```
-This opens a tmux session `tetra` with four windows that **max out both GPUs**: `train9`
-(9-node robot on **GPU0**), `train12` (12-node on **GPU1**), `render` (videos on the **CPU**, so
-neither GPU is stolen), and `serve` (local server + Cloudflare quick-tunnel). Each robot is a
-separate run under `runs/` — one training run can't span both GPUs on this Pascal hardware (Brax's
-multi-GPU MJX crashes with a BLAS/cuSolver error), so we train two sizes in parallel instead.
+(That's your live config plus two systemd services: `tetra` = the manager, `tetra-funnel` = the
+public URL. No reboot needed.) Training **auto-starts on boot** from here on.
 
-**Get your URL:** `tmux attach -t tetra` → `Ctrl-b 3` (serve window) → look for
-`https://<random>.trycloudflare.com`. Open it on your phone, enter the password (username is
-ignored — leave it blank or type anything). The dashboard shows a card per run plus a live machine
-panel (both GPUs' util/VRAM/temp/power, CPU, RAM, throughput). Detach with `Ctrl-b d`;
-windows are `Ctrl-b 0/1/2/3` = train9 / train12 / render / serve.
+## 1. Use it — just open the URL
 
-Override defaults via env, e.g.:
+Open **`https://nixos.<your-tailnet>.ts.net`** on your phone or laptop and enter the password
+(username ignored). You get:
+- **Machine panel:** both GPUs (util / VRAM / temp / power), CPU %/model/load, RAM, uptime.
+- **Per-run cards:** robot details (nodes, actuators, sections, stroke, node gap, screw speed, DOF,
+  force), live training (steps / target / %, steps-min, ETA, elapsed, reward, best, distance closed,
+  collision, speed), the PPO config, the reward/distance chart, and the latest rollout videos.
+- **Buttons:** Start / Stop / Restart — for all jobs (header) or per run (each card). Fully remote.
+
+The two trainings auto-start on boot; use the buttons to stop/restart or start a fresh run anytime.
+
+## 2. Terminal management (optional)
 ```bash
-NODES0=9 NODES1=12 STEPS=60000000 ENVS=256 INTERVAL=300 ./launch.sh
+systemctl status tetra tetra-funnel        # service state
+journalctl -u tetra -f                      # manager log (job start/stop)
+tail -f runs/train9.log runs/train12.log runs/render.log   # training/render output
+sudo systemctl restart tetra                # restart the whole manager (and its jobs)
+tailscale funnel status                     # confirm the public URL is live
 ```
-- `NODES0`/`NODES1` the two robot sizes (GPU0 / GPU1). Set them equal (e.g. `NODES0=9 NODES1=9`)
-  to train two seeds of the same task instead.
-- `STEPS` total env steps per run (default 40M ≈ overnight on one Pascal GPU; ~38k steps/min).
-- `INTERVAL` seconds between rendered videos. `PORT` local server port (default 8787).
-- Targets are sized per robot automatically (just outside each body); demo-video targets live in
-  each `runs/n*/meta.json`.
 
-## 2. Watch / stop
-
-- **Phone/laptop:** the `trycloudflare.com` URL. Charts + machine panel refresh every ~15 s; new
-  videos appear as they render. Everything is served live from the box (no build quotas).
-- **Terminal:** `tmux attach -t tetra` → `Ctrl-b 0/1/2/3` = train9 / train12 / render / serve · `Ctrl-b d`.
-- **GPUs:** `nvtop` — both GPU0 and GPU1 should be ~100% (one training run each).
-- **Stop everything:** `tmux kill-session -t tetra`.
-
-## 3. Permanent URL (optional — the quick tunnel URL changes each launch)
-
-The default quick tunnel needs no account but gives a new random URL each run. For a stable URL you
-need a domain on Cloudflare:
-```bash
-cloudflared tunnel login                        # authorize + pick your CF domain
-cloudflared tunnel create tetra                 # creates a tunnel + credentials
-cloudflared tunnel route dns tetra tetra.yourdomain.com
-cloudflared tunnel run --url http://localhost:8787 tetra
-```
-Then replace the `cloudflared tunnel --url …` line in `launch.sh` with `cloudflared tunnel run … tetra`.
+## 3. Change robot sizes / steps / envs
+Edit the `ExecStart` line (`--nodes0 9 --nodes1 12 --steps … --envs …`) in
+`/etc/nixos/configuration.nix` and `sudo nixos-rebuild switch`. Or, for a one-off without the
+service: `export DASH_PASSWORD=… ; NODES0=9 NODES1=9 STEPS=20000000 ./launch.sh` (Ctrl-C stops it).
 
 ## 4. Tuning (top of `snake_rl.py`)
-- `SPEED_W` (100) — main reward: centroid speed toward the target. Raise for a stronger pull.
-- `COLLISION_W` (10) — self-intersection penalty. Raise if it still clips through itself.
-- target distance is auto-sized per robot (`body_ext + 0.04..0.24` in `SnakeCrawl.__init__`), so the
-  goal always spawns just outside the body for any node count.
-- `REACH_TOL`/`REACH_BONUS` — accuracy bonus when the centroid gets within tolerance.
-- `--envs` higher = better/faster learning if VRAM allows (4 GB caps it ~256–512).
+- `SPEED_W` (100) — main reward: centroid speed toward the target.
+- `COLLISION_W` (10) — self-intersection penalty; raise if it still clips through itself.
+- `REACH_TOL`/`REACH_BONUS` — accuracy bonus near the target.
+- PPO hyperparameters live in `traincfg.py` (shown on the dashboard).
+- Target distance auto-sizes per robot (`body_ext + 0.04..0.24` in `SnakeCrawl.__init__`), always
+  outside the body for any node count.
 
 ## Notes
-- Self-collision is a soft capsule/sphere-distance penalty (GPU-cheap), not real MJX contacts; it
-  discourages phasing but can allow rare slight clipping.
-- A real policy needs millions of steps before the crawl-to-target looks good; watch the dashboard.
-- Alternative transport: `publish.py` still implements the git-connected Cloudflare **Pages**
-  publisher (force-pushes the `tetra-dashboard` repo). It's limited to ~500 builds/month, so it's
-  only for infrequent updates — the tunnel path above is what gives live data.
+- The Funnel URL is **stable** (your `ts.net` hostname) and the password gates it (fail-closed: no
+  `/etc/tetra.env` ⇒ nobody gets in).
+- Self-collision is a soft capsule/sphere-distance penalty, not real MJX contacts; rare slight
+  clipping is possible. A good crawl-to-target needs millions of steps — watch the dashboard.
+- One training run per GPU is a hardware limit (Brax multi-GPU MJX crashes on Pascal); hence two
+  robots in parallel.
