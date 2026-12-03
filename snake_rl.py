@@ -22,7 +22,7 @@ import os
 import time
 
 os.environ.setdefault("MUJOCO_GL", "egl")
-os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.9")
+os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.85")  # 4 GB headroom; env.sh overrides
 
 import flax.linen as nn
 import jax
@@ -66,17 +66,45 @@ _jax_compat()
 
 CTRL_DT = 0.02            # policy runs at 50 Hz
 EPISODE_LEN = 1000        # 20 s episodes
-SPEED_W = 100.0           # reward per (m/s) of centroid speed along the goal direction
+SPEED_W = 100.0           # reward per (m/s) of centroid speed toward the target -> the MAIN signal
 ACTION_W = 0.01           # small penalty on actuator effort
+REACH_TOL = 0.03          # within 3 cm of the target counts as "reached"
+REACH_BONUS = 2.0         # per-step bonus while within REACH_TOL
+COLLISION_W = 10.0        # penalty per metre of self-intersection (kept well below the progress signal)
+R_STRUT = 0.006           # strut capsule radius (~half MOTOR width) used as a self-collision hitbox
+TARGET_MIN, TARGET_MAX = 0.20, 0.40   # target distance from the start centroid; > body half-extent (0.17)
+                                      # so the goal sits clearly OUTSIDE the robot, not inside it
 FRICTION_RANGE = (0.6, 1.4)
 KP_RANGE = (0.8, 1.2)
-F = 18                    # features per node, see SnakeCrawl._obs
+F = 19                    # features per node, see SnakeCrawl._obs
 
 
 def slot_index(n):
     """Node i owns its forward actuators (i,i+1),(i,i+2),(i,i+3) = slots 3i..3i+2.
     Returns, for each actuator in chain_edges(n) order, its slot."""
     return np.array([3 * i + (j - i - 1) for i, j in T.chain_edges(n)])
+
+
+def _seg_seg_dist(p1, q1, p2, q2, eps=1e-9):
+    """Vectorized min distance between segments p1->q1 and p2->q2 (clamped closest points,
+    Ericson 'Real-Time Collision Detection'). Lowers to matmul/relu only, so it runs on Pascal."""
+    d1, d2, r = q1 - p1, q2 - p2, p1 - p2
+    a = (d1 * d1).sum(-1); e = (d2 * d2).sum(-1); f = (d2 * r).sum(-1)
+    b = (d1 * d2).sum(-1); c = (d1 * r).sum(-1)
+    denom = a * e - b * b
+    s = jp.where(denom > eps, jp.clip((b * f - c * e) / jp.where(denom > eps, denom, 1.0), 0.0, 1.0), 0.0)
+    t = jp.clip((b * s + f) / jp.where(e > eps, e, 1.0), 0.0, 1.0)
+    s = jp.clip((b * t - c) / jp.where(a > eps, a, 1.0), 0.0, 1.0)
+    w = (p1 + s[..., None] * d1) - (p2 + t[..., None] * d2)
+    return jp.sqrt(jp.maximum((w * w).sum(-1), 0.0))
+
+
+def _pt_seg_dist(p, a, b, eps=1e-9):
+    """Vectorized min distance from point p to segment a->b."""
+    ab = b - a
+    t = jp.clip(((p - a) * ab).sum(-1) / jp.maximum((ab * ab).sum(-1), eps), 0.0, 1.0)
+    w = p - (a + t[..., None] * ab)
+    return jp.sqrt(jp.maximum((w * w).sum(-1), 0.0))
 
 
 class SnakeCrawl(Env):
@@ -97,6 +125,27 @@ class SnakeCrawl(Env):
         self._slot = jp.array(slot_index(n_nodes))
         self._qpos0 = jp.array(self.mj.qpos0)
         self._ctrl0 = self._qpos0[self._slide_q]
+        # --- self-collision hitboxes: struts = capsules P[i]->P[j], nodes = spheres ---
+        self._edge_i = jp.array([i for i, j in self.edges])
+        self._edge_j = jp.array([j for i, j in self.edges])
+        E = len(self.edges)
+        ss = [(a, b) for a in range(E) for b in range(a + 1, E)   # non-adjacent strut pairs
+              if not (set(self.edges[a]) & set(self.edges[b]))]
+        self._ssA = jp.array([a for a, b in ss]); self._ssB = jp.array([b for a, b in ss])
+        ns = [(k, e) for k in range(n_nodes) for e in range(E)    # node vs non-incident strut
+              if k not in self.edges[e]]
+        self._nsN = jp.array([k for k, e in ns]); self._nsE = jp.array([e for k, e in ns])
+        self._start_c = jp.asarray(T.beam_pose(n_nodes).mean(0))  # rest centroid, for sampling targets
+
+    def _collision(self, P):
+        """Total self-penetration (metres) treating struts as capsules (R_STRUT) and nodes as
+        spheres (NODE_R). Only non-adjacent struts and non-incident node/strut pairs count."""
+        Ai, Aj = P[self._edge_i], P[self._edge_j]
+        d_ss = _seg_seg_dist(Ai[self._ssA], Aj[self._ssA], Ai[self._ssB], Aj[self._ssB])
+        pen_ss = jp.maximum(0.0, 2 * R_STRUT - d_ss)
+        d_ns = _pt_seg_dist(P[self._nsN], Ai[self._nsE], Aj[self._nsE])
+        pen_ns = jp.maximum(0.0, (T.NODE_R + R_STRUT) - d_ns)
+        return pen_ss.sum() + pen_ns.sum()
 
     @property
     def observation_size(self):
@@ -114,7 +163,7 @@ class SnakeCrawl(Env):
         """Actuator values -> (n, 3) forward-slot table, zeros where a node has no such actuator."""
         return jp.zeros(3 * self.n).at[self._slot].set(values).reshape(self.n, 3)
 
-    def _obs(self, d, ctrl, goal):
+    def _obs(self, d, ctrl, target):
         P = d.xpos[self._nodes]
         c = P.mean(0)
         vel = d.qvel[self._node_v[:, None] + jp.arange(3)]
@@ -123,56 +172,94 @@ class SnakeCrawl(Env):
             10 * (P - c),                                   # 3: shape of the body
             10 * vel,                                       # 3
             10 * P[:, 2:3],                                 # 1: height
-            jp.broadcast_to(goal, (self.n, 2)),             # 2: commanded direction
+            10 * (target - P),                              # 3: each node -> target point (3-D)
             self._per_node(s / T.STROKE * 2 - 1),           # 3: forward actuator positions
             self._per_node(ctrl / T.STROKE * 2 - 1),        # 3: forward actuator targets
             self._per_node(jp.ones_like(s)),                # 3: which forward actuators exist
         ], axis=1)
         return jp.nan_to_num(obs.ravel())
 
-    def reset_to(self, rng, angle):
-        goal = jp.array([jp.cos(angle), jp.sin(angle)])
+    def reset_to(self, rng, target):
+        target = jp.asarray(target, dtype=jp.float32).reshape(3)
         d = self._d0.replace(qpos=self._qpos0, qvel=jp.zeros_like(self._d0.qvel), ctrl=self._ctrl0)
         d = mjx.forward(self.sys, d)
         zero = jp.zeros(())
-        return State(pipeline_state=d, obs=self._obs(d, self._ctrl0, goal), reward=zero, done=zero,
-                     metrics={"speed": zero, "progress": zero},
-                     info={"goal": goal, "ctrl": self._ctrl0, "rng": rng})
+        return State(pipeline_state=d, obs=self._obs(d, self._ctrl0, target), reward=zero, done=zero,
+                     metrics={"speed": zero, "progress": zero, "collision": zero},
+                     info={"target": target, "ctrl": self._ctrl0, "rng": rng})
 
     def reset(self, rng):
         rng, key = jax.random.split(rng)
-        return self.reset_to(rng, jax.random.uniform(key, (), maxval=2 * jp.pi))
+        k1, k2, k3 = jax.random.split(key, 3)                  # random reachable target each episode
+        ang = jax.random.uniform(k1, (), maxval=2 * jp.pi)
+        rad = jax.random.uniform(k2, (), minval=TARGET_MIN, maxval=TARGET_MAX)
+        dz = jax.random.uniform(k3, (), minval=0.0, maxval=0.05)
+        target = self._start_c + jp.array([rad * jp.cos(ang), rad * jp.sin(ang), dz])
+        return self.reset_to(rng, target)
 
     def step(self, state, action):
-        goal, d0 = state.info["goal"], state.pipeline_state
+        target, d0 = state.info["target"], state.pipeline_state
         ctrl = jp.clip(state.info["ctrl"] + action * T.MAX_SPEED * CTRL_DT, 0.0, T.STROKE)
         d = jax.lax.fori_loop(0, self._n_frames, lambda _, x: mjx.step(self.sys, x), d0.replace(ctrl=ctrl))
         c0, c1 = d0.xpos[self._nodes].mean(0), d.xpos[self._nodes].mean(0)
-        speed = (c1 - c0)[:2] @ goal / CTRL_DT
+        dist0, dist1 = jp.linalg.norm(c0 - target), jp.linalg.norm(c1 - target)
+        v_toward = (dist0 - dist1) / CTRL_DT                   # centroid speed toward the target
+        collision = self._collision(d.xpos[self._nodes])
+        reached = (dist1 < REACH_TOL).astype(jp.float32)
         bad = jp.isnan(d.qpos).any() | (c1[2] > 0.5)          # blown-up physics -> end episode
-        reward = jp.where(bad, 0.0, SPEED_W * speed - ACTION_W * jp.mean(action**2) * 21)
-        progress = jp.where(bad, 0.0, speed * CTRL_DT)          # per step; brax sums it per episode
-        return state.replace(pipeline_state=d, obs=self._obs(d, ctrl, goal), reward=reward,
-                             done=bad.astype(jp.float32),
-                             metrics={**state.metrics, "speed": jp.where(bad, 0.0, speed), "progress": progress},
+        reward = jp.where(bad, 0.0,
+                          SPEED_W * v_toward - ACTION_W * jp.mean(action**2) * self.action_size
+                          - COLLISION_W * collision + REACH_BONUS * reached)
+        progress = jp.where(bad, 0.0, dist0 - dist1)           # metres closed this step; brax sums per episode
+        done = bad.astype(jp.float32)                          # only physics blow-up ends the episode;
+        return state.replace(pipeline_state=d, obs=self._obs(d, ctrl, target), reward=reward,  # self-collision is
+                             done=done,                        # penalised, not terminated, so it can still learn to crawl
+                             metrics={**state.metrics, "speed": jp.where(bad, 0.0, v_toward),
+                                      "progress": progress, "collision": collision},
                              info={**state.info, "ctrl": ctrl})
 
 
 def domain_randomize(sys, rng):
-    """Per-robot friction and actuator stiffness. rng: batch of keys, one per parallel env."""
+    """Per-robot friction and actuator stiffness. rng: batch of keys, one per parallel env.
+    Sample the scalars under vmap, then scale the (broadcast) model fields OUTSIDE vmap.
+    Closing a vmap over `sys` and scatter-updating it inside triggers an UnexpectedTracerError
+    on jax 0.4.38, so we keep the vmap pure (scalars only)."""
     @jax.vmap
-    def rand(key):
+    def sample(key):
         k1, k2 = jax.random.split(key)
         fr = jax.random.uniform(k1, (), minval=FRICTION_RANGE[0], maxval=FRICTION_RANGE[1])
         ks = jax.random.uniform(k2, (), minval=KP_RANGE[0], maxval=KP_RANGE[1])
-        return (sys.geom_friction.at[:, 0].multiply(fr),
-                sys.actuator_gainprm.at[:, 0].multiply(ks),
-                sys.actuator_biasprm.at[:, 1].multiply(ks))
+        return fr, ks
 
-    friction, gain, bias = rand(rng)
+    fr, ks = sample(rng)                                   # (N,), (N,)
+    n = rng.shape[0]
+    friction = jp.broadcast_to(sys.geom_friction, (n, *sys.geom_friction.shape)) \
+        .at[:, :, 0].multiply(fr[:, None])
+    gain = jp.broadcast_to(sys.actuator_gainprm, (n, *sys.actuator_gainprm.shape)) \
+        .at[:, :, 0].multiply(ks[:, None])
+    bias = jp.broadcast_to(sys.actuator_biasprm, (n, *sys.actuator_biasprm.shape)) \
+        .at[:, :, 1].multiply(ks[:, None])
     in_axes = jax.tree_util.tree_map(lambda x: None, sys)
     in_axes = in_axes.replace(geom_friction=0, actuator_gainprm=0, actuator_biasprm=0)
     return sys.replace(geom_friction=friction, actuator_gainprm=gain, actuator_biasprm=bias), in_axes
+
+
+class Conv1D5(nn.Module):
+    """1-D conv (kernel 5, SAME padding) as a matmul instead of a cuDNN convolution.
+    Drop-in for nn.Conv(features, kernel_size=(5,), padding="SAME"): same weight layout
+    (kernel (5, in, out), bias (out,)) and same cross-correlation math. cuDNN 9 cannot
+    execute convolutions on Pascal GPUs (GTX 10xx), so routing this through einsum/cuBLAS
+    keeps the whole net on the GPU. Input/output: (batch, length, channels)."""
+    features: int
+
+    @nn.compact
+    def __call__(self, x):
+        length, cin = x.shape[-2], x.shape[-1]
+        kernel = self.param("kernel", nn.initializers.lecun_normal(), (5, cin, self.features))
+        bias = self.param("bias", nn.initializers.zeros, (self.features,))
+        pad = jp.pad(x, ((0, 0), (2, 2), (0, 0)))                      # SAME padding for kernel 5
+        taps = jp.stack([pad[:, k:k + length, :] for k in range(5)], 0)  # (5, B, L, in)
+        return jp.einsum("kbli,kio->blo", taps, kernel) + bias
 
 
 class ChainNet(nn.Module):
@@ -188,7 +275,7 @@ class ChainNet(nn.Module):
         n = obs.shape[-1] // F
         h = nn.swish(nn.Dense(self.width)(obs.reshape(-1, n, F)))
         for _ in range(self.blocks):
-            conv = nn.Conv(self.width, kernel_size=(5,), padding="SAME")(h)   # neighbours +-2 nodes
+            conv = Conv1D5(self.width)(h)   # neighbours +-2 nodes (matmul, cuDNN-free for Pascal)
             glob = nn.Dense(self.width)(jp.mean(h, axis=1, keepdims=True))      # whole body
             h = nn.LayerNorm()(h + nn.swish(conv + glob))
         if self.value:
@@ -217,7 +304,11 @@ def make_networks(obs_size, action_size, preprocess_observations_fn=lambda x, y:
 
 def adapt_params(params, obs_size):
     """Reuse a policy trained on another robot length: network weights carry over unchanged; only the
-    (unused) observation-statistics slot is re-made for the new observation size."""
+    (unused) observation-statistics slot is re-made for the new observation size. Accepts both the
+    end-of-train layout (normalizer, policy, value) and the per-eval checkpoint layout
+    (normalizer, PPONetworkParams(policy, value)) that policy_params_fn saves."""
+    if len(params) == 2 and hasattr(params[1], "policy"):        # per-eval checkpoint -> flatten
+        params = (params[0], params[1].policy, params[1].value)
     fresh = running_statistics.init_state(specs.Array((obs_size,), jp.dtype("float32")))
     return (fresh, *params[1:])
 
@@ -248,7 +339,10 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length
         extra["restore_params"] = adapt_params(brax_model.load_params(init), env.observation_size)
         print(f"warm start from {init}")
     _, params, _ = ppo.train(
-        environment=env, num_timesteps=steps, num_evals=num_evals, episode_length=episode_length,
+        environment=env, eval_env=SnakeCrawl(n_nodes),  # separate instance: brax's domain-randomization
+                                                        # wrapper mutates env.sys with a tracer, which leaks
+                                                        # into eval if eval_env defaults to the training env
+        num_timesteps=steps, num_evals=num_evals, episode_length=episode_length,
         normalize_observations=False, reward_scaling=0.1, action_repeat=1, unroll_length=20,
         num_minibatches=32, num_updates_per_batch=4, discounting=0.98, learning_rate=3e-4,
         entropy_cost=1e-2, num_envs=num_envs, batch_size=256, seed=0,
@@ -261,20 +355,23 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length
     return path
 
 
-def render(params_path, video, n_nodes=T.N, angle_deg=0.0, seconds=20.0):
-    """Roll out the deterministic policy toward one goal direction and save an mp4.
-    The params may come from a robot of a different length (zero-shot transfer)."""
+def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=544, width=960):
+    """Roll out the deterministic policy toward a 3-D target point and save an mp4, marking the
+    target with a green sphere. Params may come from a robot of a different length (zero-shot)."""
     import imageio
     env = SnakeCrawl(n_nodes)
+    # `target` is an OFFSET from the start centroid (so it's node-count independent and clearly
+    # outside the body); default = 30 cm ahead.
+    offset = np.array([0.30, 0.0, 0.02]) if target is None else np.asarray(target, dtype=float).reshape(3)
+    target = np.asarray(env._start_c, dtype=float) + offset
     params = adapt_params(brax_model.load_params(params_path), env.observation_size)
     nets = make_networks(env.observation_size, env.action_size)
     policy = jax.jit(ppo_networks.make_inference_fn(nets)(params, deterministic=True))
     step = jax.jit(env.step)
-    state = jax.jit(env.reset_to)(jax.random.PRNGKey(0), np.radians(angle_deg))
-    r = mujoco.Renderer(env.mj, 544, 960)
+    state = jax.jit(env.reset_to)(jax.random.PRNGKey(0), jp.asarray(target))
+    r = mujoco.Renderer(env.mj, height, width)
     data, key = mujoco.MjData(env.mj), jax.random.PRNGKey(1)
     start = np.asarray(state.pipeline_state.xpos[env._nodes]).mean(0)
-    goal = np.array([np.cos(np.radians(angle_deg)), np.sin(np.radians(angle_deg))])
     frames = []
     for i in range(int(seconds / CTRL_DT)):
         key, k = jax.random.split(key)
@@ -282,16 +379,17 @@ def render(params_path, video, n_nodes=T.N, angle_deg=0.0, seconds=20.0):
         if i % 2 == 0:                               # 25 fps
             mjx.get_data_into(data, env.mj, state.pipeline_state)
             r.update_scene(data, "track")
-            g = r.scene.geoms[r.scene.ngeom]         # green marker 0.3 m along the goal direction
+            g = r.scene.geoms[r.scene.ngeom]         # green marker at the target point
             mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, np.array([0.015, 0, 0]),
-                                np.array([*(start[:2] + 0.3 * goal), 0.015]), np.eye(3).ravel(),
+                                target.astype(np.float64), np.eye(3).ravel(),
                                 np.array([0.1, 0.8, 0.2, 1.0], dtype=np.float32))
             r.scene.ngeom += 1
             frames.append(r.render())
     imageio.mimsave(video, frames, fps=25)
-    moved = (np.asarray(state.pipeline_state.xpos[env._nodes]).mean(0) - start)[:2] @ goal
-    print(f"{n_nodes} nodes, goal {angle_deg:.0f} deg: moved {moved:.3f} m toward goal in {seconds:.0f} s -> {video}")
-    return moved
+    final = np.asarray(state.pipeline_state.xpos[env._nodes]).mean(0)
+    dist = float(np.linalg.norm(final - target))
+    print(f"{n_nodes} nodes -> target {np.round(target,3)}: ended {dist*100:.1f} cm away in {seconds:.0f} s -> {video}")
+    return dist
 
 
 def smoke():
@@ -361,10 +459,14 @@ if __name__ == "__main__":
     ap.add_argument("--diagnose", action="store_true", help="physics sanity check (CPU ok)")
     ap.add_argument("--nodes", type=int, default=T.N, help="robot length: actuators = 3*nodes - 6")
     ap.add_argument("--steps", type=int, default=20_000_000)
-    ap.add_argument("--envs", type=int, default=2048, help="parallel robots (power of 2); lower if out of GPU memory")
+    ap.add_argument("--envs", type=int, default=256, help="parallel robots (power of 2). "
+                    "Default 256 fits a 4 GB GTX 1050 Ti; must divide batch_size*num_minibatches (=8192). "
+                    "Push up (512/1024/2048) on bigger VRAM for faster/better learning.")
     ap.add_argument("--out", default=".")
     ap.add_argument("--init", help="params file to warm-start from (any robot length)")
     ap.add_argument("--render", help="params file: only render videos of this policy")
+    ap.add_argument("--target", type=float, nargs=3, metavar=("X", "Y", "Z"),
+                    help="demo target point for --render / post-train videos (default: a few around the start)")
     a = ap.parse_args()
     if a.diagnose:
         diagnose()
@@ -373,5 +475,7 @@ if __name__ == "__main__":
     else:
         os.makedirs(a.out, exist_ok=True)
         p = a.render or train(a.nodes, a.steps, a.envs, a.out, a.init)
-        for ang in (0, 120, 240):
-            render(p, os.path.join(a.out, f"crawl_{a.nodes}n_{ang}.mp4"), a.nodes, ang)
+        offsets = [a.target] if a.target else [[0.30, 0, 0.02], [0, 0.30, 0.02], [-0.22, -0.22, 0.02]]
+        for off in offsets:                       # offsets from the start centroid (render adds it)
+            tag = "_".join(f"{v:.2f}" for v in np.asarray(off))
+            render(p, os.path.join(a.out, f"reach_{a.nodes}n_{tag}.mp4"), a.nodes, target=off)

@@ -1,0 +1,19 @@
+# ML stack for TetraMLSimulation on 2x GTX 1050 Ti (Pascal, sm_61, 4 GB each).
+#
+# HARD CONSTRAINT: Pascal is only supported by CUDA 12. JAX >= 0.6 migrated to
+# CUDA 13, which DROPPED Pascal. Do NOT bump jax past the 0.5.x line or the GPU
+# will stop being detected. 0.4.38 is a known-good CUDA-12 build with sm_60 SASS
+# (Pascal runs sm_60 + PTX-JIT).
+jax[cuda12]==0.4.38
+
+# Physics. mujoco and mujoco-mjx versions must match exactly.
+mujoco==3.2.7
+mujoco-mjx==3.2.7
+
+# PPO / env framework. brax pulls compatible flax / optax / orbax itself.
+brax==0.12.1
+
+# Support libs used by the project (tetrasnake.py / snake_rl.py).
+numpy<2.2
+scipy>=1.11
+imageio[ffmpeg]>=2.34
