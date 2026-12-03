@@ -34,6 +34,14 @@ def body_ext(n):
     return float(np.linalg.norm(P - P.mean(0), axis=1).max())
 
 
+def latest_backup(out):
+    """Newest out-of-tree backup checkpoint for this run, if any (see snake_rl.train save())."""
+    run = os.path.basename(os.path.normpath(out)) or "run"
+    bdir = os.path.expanduser(os.path.join("~/tetra-checkpoints", run))
+    cks = sorted(glob.glob(os.path.join(bdir, "step_*.params")))
+    return cks[-1] if cks else None
+
+
 def archive_session(out):
     """Before starting a new session, move the previous session's graph + a video + eval into
     sessions/<timestamp>/ so it can be reviewed later. Weights (policy_latest.params) and the
@@ -107,9 +115,9 @@ def main():
     while total < a.budget:
         rmin, rmax = read_frontier(a.out, ext)
         ckpt = os.path.join(a.out, "policy_latest.params")
-        init = ckpt if os.path.exists(ckpt) else None
-        print(f"[stage {stage}] total {total:,} steps  reach {rmin:.2f}-{rmax:.2f} m  "
-              f"warm-start={'yes' if init else 'no'}", flush=True)
+        init = ckpt if os.path.exists(ckpt) else latest_backup(a.out)
+        src = "none" if not init else ("latest" if init == ckpt else f"backup {os.path.basename(init)}")
+        print(f"[stage {stage}] total {total:,} steps  reach {rmin:.2f}-{rmax:.2f} m  warm-start={src}", flush=True)
         _atomic_write(os.path.join(a.out, "train_state.json"),
                       {"stage": stage, "total_steps": total, "reach_min": rmin, "reach_max": rmax,
                        "body_ext": ext, "updated": _now()})

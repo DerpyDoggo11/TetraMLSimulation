@@ -17,8 +17,10 @@ Run on a GPU (Kaggle notebook: kaggle_rl.ipynb):
 """
 import argparse
 import csv
+import glob
 import inspect
 import os
+import shutil
 import time
 
 import traincfg
@@ -342,8 +344,20 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_
         log.flush()
         print(f"{step_offset + num_steps:>11,d} steps  {mins:6.1f} min  reward {r:8.2f}  closed {p:6.3f} m  collide {col:7.4f}", flush=True)
 
-    def save(step, make_policy, params):        # checkpoint at every eval (Kaggle sessions end at 12 h)
+    run = os.path.basename(os.path.normpath(out)) or "run"
+    backup_dir = os.path.expanduser(os.path.join("~/tetra-checkpoints", run))  # survives even rm -rf runs/
+    os.makedirs(backup_dir, exist_ok=True)
+
+    def save(step, make_policy, params):        # checkpoint at every eval
         brax_model.save_params(os.path.join(out, "policy_latest.params"), params)
+        # rolling, step-tagged backups OUTSIDE runs/ so a lost/wiped run dir can't erase progress
+        bkp = os.path.join(backup_dir, f"step_{step_offset + step:010d}.params")
+        try:
+            shutil.copy(os.path.join(out, "policy_latest.params"), bkp)
+            for old in sorted(glob.glob(os.path.join(backup_dir, "step_*.params")))[:-8]:
+                os.remove(old)
+        except OSError:
+            pass
 
     extra = {}
     if init:
