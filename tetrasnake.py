@@ -214,26 +214,28 @@ def build_xml(P, rl=False):
             bodies.append(f'''
       <body name="h{k}" quat="{f(_quat_z_to(P[j] - P[i]))}">
         <joint name="b{k}" type="ball" damping="0.002" armature="1e-5"/>
-        <geom type="cylinder" fromto="0 0 0 0 0 {CLEVIS}" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
-        <geom type="box" pos="0 0 {CLEVIS + mot / 2}" size="{hx} {hy} {mot / 2}" rgba=".78 .78 .8 1" mass="0.007" {link}/>
-        <geom type="box" pos="0 0 {CLEVIS + mot + gb / 2}" size="{hx} {hy} {gb / 2}" rgba=".85 .65 .3 1" mass="0.003" {link}/>
-        <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + SCREW_LEN}" size="{SCREW_R}" rgba=".6 .6 .6 1" mass="0.001" {link}/>
+        <geom type="cylinder" fromto="0 0 0 0 0 {CLEVIS}" size="0.0025" rgba="0.3 0.34 0.42 1" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom type="box" pos="0 0 {CLEVIS + mot / 2}" size="{hx} {hy} {mot / 2}" rgba="0.92 0.93 0.96 1" mass="0.007" {link}/>
+        <geom type="box" pos="0 0 {CLEVIS + mot + gb / 2}" size="{hx} {hy} {gb / 2}" rgba="0.6 0.65 0.73 1" mass="0.003" {link}/>
+        <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + SCREW_LEN}" size="{SCREW_R}" rgba="0.72 0.75 0.8 1" mass="0.001" {link}/>
         <body name="r{k}" pos="0 0 {s0:.6g}">
           <joint name="s{k}" type="slide" axis="0 0 1" ref="{s0:.6g}" range="0 {STROKE}" damping="5" armature="0.05"/>
-          <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + TUBE_LEN}" size="{TUBE_R}" rgba=".15 .45 .85 1" mass="0.003" {link}/>
-          <geom type="cylinder" fromto="0 0 {SCREW_START + TUBE_LEN} 0 0 {L_MIN}" size="0.0025" rgba=".2 .2 .2 1" mass="0.0005" contype="0" conaffinity="0"/>
+          <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + TUBE_LEN}" size="{TUBE_R}" rgba="0.51 0.63 0.76 1" mass="0.003" {link}/>
+          <geom type="cylinder" fromto="0 0 {SCREW_START + TUBE_LEN} 0 0 {L_MIN}" size="0.0025" rgba="0.3 0.34 0.42 1" mass="0.0005" contype="0" conaffinity="0"/>
         </body>
       </body>''')
             eqs.append(f'<connect body1="r{k}" body2="n{j}" anchor="0 0 {L_MIN}"/>')
         nodes.append(f'''
     <body name="n{n}" pos="{f(P[n])}">
       <freejoint/>
-      <geom type="sphere" size="{NODE_R}" rgba=".95 .45 .1 1" mass="0.006" {rob.replace('friction="1', 'friction="1.2')}/>{"".join(bodies)}
+      <geom type="sphere" size="{NODE_R}" rgba="0.53 0.75 0.82 1" mass="0.006" {rob.replace('friction="1', 'friction="1.2')}/>{"".join(bodies)}
     </body>''')
     if rl:
         option = '<option timestep="0.002" integrator="implicitfast" iterations="4" ls_iterations="8" solver="Newton"/>'
+        eyeA, eyeB, look = np.array([-0.30, -0.75, 0.55]), np.array([-0.30, 0.75, 0.55]), np.array([0.18, 0, 0.02])
         scene = f'''
-    <camera name="track" mode="trackcom" pos="{f(CAM_EYE - CAM_AT)}" xyaxes="{f(_lookat(CAM_EYE, CAM_AT))}"/>'''
+    <camera name="track" mode="trackcom" fovy="55" pos="{f(eyeA)}" xyaxes="{f(_lookat(eyeA, look))}"/>
+    <camera name="track2" mode="trackcom" fovy="55" pos="{f(eyeB)}" xyaxes="{f(_lookat(eyeB, look))}"/>'''
     else:
         option = '<option timestep="0.001" integrator="implicitfast" iterations="50" solver="Newton" noslip_iterations="3"/>'
         scene = f'''
@@ -248,15 +250,19 @@ def build_xml(P, rl=False):
     </body>'''
     return f'''<mujoco model="tetrasnake">
   {option}
-  <visual><global offwidth="1280" offheight="720"/></visual>
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight ambient="0.5 0.5 0.55" diffuse="0.5 0.5 0.55" specular="0.1 0.1 0.12"/>
+    <quality shadowsize="0"/>
+  </visual>
   <default><equality solref="0.004 1"/></default>
   <asset>
-    <texture name="grid" type="2d" builtin="checker" rgb1=".85 .85 .85" rgb2=".75 .75 .75" width="512" height="512"/>
-    <material name="grid" texture="grid" texrepeat="20 20"/>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1=".6 .7 .9" rgb2=".95 .95 1" width="256" height="256"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".17 .19 .24" rgb2=".2 .23 .28" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="20 20" reflectance="0.05"/>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".24 .28 .34" rgb2=".14 .16 .2" width="256" height="256"/>
   </asset>
   <worldbody>
-    <light pos="0.2 0 1.5" dir="0 0 -1" directional="true"/>
+    <light pos="0.2 0 1.5" dir="0 0 -1" directional="true" castshadow="false" diffuse="0.6 0.6 0.65"/>
     <camera name="overview" pos="{f(CAM_EYE)}" xyaxes="{f(_lookat(CAM_EYE, CAM_AT))}"/>
     <geom name="floor" type="plane" size="3 3 .05" material="grid" contype="1" conaffinity="3" friction="1 0.01 0.001"/>
 {scene}{"".join(nodes)}

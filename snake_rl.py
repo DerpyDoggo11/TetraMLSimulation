@@ -40,6 +40,7 @@ from brax.training.acme import specs
 from brax.training.acme import running_statistics
 from brax.training.agents.ppo import networks as ppo_networks
 from brax.training.agents.ppo import train as ppo
+from orbax import checkpoint as ocp
 from mujoco import mjx
 
 import tetrasnake as T
@@ -347,24 +348,27 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_
     run = os.path.basename(os.path.normpath(out)) or "run"
     backup_dir = os.path.expanduser(os.path.join("~/tetra-checkpoints", run))  # survives even rm -rf runs/
     os.makedirs(backup_dir, exist_ok=True)
+    orbax_latest = os.path.abspath(os.path.join(out, "orbax_latest"))           # warm-start checkpoint (brax format)
+    _ckptr = ocp.PyTreeCheckpointer()
 
-    def save(step, make_policy, params):        # checkpoint at every eval
-        brax_model.save_params(os.path.join(out, "policy_latest.params"), params)
-        # rolling, step-tagged backups OUTSIDE runs/ so a lost/wiped run dir can't erase progress
-        bkp = os.path.join(backup_dir, f"step_{step_offset + step:010d}.params")
+    def save(step, make_policy, params):        # params == (normalizer_params, PPONetworkParams)
+        brax_model.save_params(os.path.join(out, "policy_latest.params"), params)   # pickle: for render/eval
         try:
-            shutil.copy(os.path.join(out, "policy_latest.params"), bkp)
-            for old in sorted(glob.glob(os.path.join(backup_dir, "step_*.params")))[:-8]:
-                os.remove(old)
-        except OSError:
-            pass
+            _ckptr.save(orbax_latest, params, force=True)                           # orbax: for warm-start
+            bkp = os.path.join(backup_dir, f"orbax_{step_offset + step:010d}")      # rolling backups OUTSIDE runs/
+            shutil.rmtree(bkp, ignore_errors=True)
+            shutil.copytree(orbax_latest, bkp)
+            for old in sorted(glob.glob(os.path.join(backup_dir, "orbax_*")))[:-5]:
+                shutil.rmtree(old, ignore_errors=True)
+        except Exception as e:
+            print("checkpoint backup failed:", e, flush=True)
 
     extra = {}
-    if init:
-        if "restore_params" not in inspect.signature(ppo.train).parameters:
-            raise RuntimeError("this brax version has no restore_params; upgrade brax to warm-start")
-        extra["restore_params"] = adapt_params(brax_model.load_params(init), env.observation_size)
+    if init and os.path.isdir(init):            # brax 0.12 warm-start = restore from an orbax checkpoint dir
+        extra["restore_checkpoint_path"] = os.path.abspath(init)
         print(f"warm start from {init}")
+    elif init:
+        print(f"warn: ignoring init={init} (not an orbax checkpoint dir)")
     _, params, _ = ppo.train(
         environment=env, eval_env=SnakeCrawl(n_nodes, reach=reach),  # separate instance: brax's domain-randomization
                                                         # wrapper mutates env.sys with a tracer, which leaks
@@ -408,13 +412,16 @@ def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=54
         state = step(state, policy(state.obs, k)[0])
         if i % 2 == 0:                               # 25 fps
             mjx.get_data_into(data, env.mj, state.pipeline_state)
-            r.update_scene(data, "track")
-            g = r.scene.geoms[r.scene.ngeom]         # green marker at the target point
-            mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, np.array([0.015, 0, 0]),
-                                target.astype(np.float64), np.eye(3).ravel(),
-                                np.array([0.1, 0.8, 0.2, 1.0], dtype=np.float32))
-            r.scene.ngeom += 1
-            frames.append(r.render())
+            views = []
+            for cam in ("track", "track2"):          # two opposite angles, shown side by side
+                r.update_scene(data, cam)
+                g = r.scene.geoms[r.scene.ngeom]     # green marker at the target point
+                mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, np.array([0.02, 0, 0]),
+                                    target.astype(np.float64), np.eye(3).ravel(),
+                                    np.array([0.46, 0.82, 0.55, 1.0], dtype=np.float32))
+                r.scene.ngeom += 1
+                views.append(r.render())
+            frames.append(np.hstack(views))
     # browser/phone-safe encoding: yuv420p (else <video> shows glitchy/torn frames) + faststart for range play
     imageio.mimsave(video, frames, fps=25, codec="libx264", macro_block_size=16,
                     output_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "25"])
