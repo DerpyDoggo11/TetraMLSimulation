@@ -389,7 +389,9 @@ def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=54
                                 np.array([0.1, 0.8, 0.2, 1.0], dtype=np.float32))
             r.scene.ngeom += 1
             frames.append(r.render())
-    imageio.mimsave(video, frames, fps=25)
+    # browser/phone-safe encoding: yuv420p (else <video> shows glitchy/torn frames) + faststart for range play
+    imageio.mimsave(video, frames, fps=25, codec="libx264", macro_block_size=16,
+                    output_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "25"])
     final = np.asarray(state.pipeline_state.xpos[env._nodes]).mean(0)
     dist = float(np.linalg.norm(final - target))
     print(f"{n_nodes} nodes -> target {np.round(target,3)}: ended {dist*100:.1f} cm away in {seconds:.0f} s -> {video}")
