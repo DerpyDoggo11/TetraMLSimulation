@@ -1,10 +1,9 @@
-// Cloudflare Pages Function: HTTP Basic Auth in front of the whole dashboard.
+// Cloudflare Pages Function: password-only gate in front of the whole dashboard.
 // The password is read from the DASH_PASSWORD environment variable (set it in
 // Cloudflare Pages -> Settings -> Variables and secrets), so it never lives in this public repo.
-// Optional DASH_USER (defaults to "tetra").
+// The username field is ignored — type the password in EITHER box (or leave the username blank).
 export async function onRequest(context) {
   const { request, env, next } = context;
-  const USER = env.DASH_USER || "tetra";
   const PASS = env.DASH_PASSWORD;
 
   if (!PASS) {
@@ -20,11 +19,11 @@ export async function onRequest(context) {
     const i = decoded.indexOf(":");
     const u = i < 0 ? decoded : decoded.slice(0, i);
     const p = i < 0 ? "" : decoded.slice(i + 1);
-    if (u === USER && p === PASS) return next();
+    if (p === PASS || u === PASS) return next();   // password in either field is accepted
   }
 
-  return new Response("Authentication required.", {
+  return new Response("Enter the dashboard password (any/blank username).", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Tetra DRL dashboard", charset="UTF-8"' },
+    headers: { "WWW-Authenticate": 'Basic realm="Tetra DRL — password only", charset="UTF-8"' },
   });
 }
