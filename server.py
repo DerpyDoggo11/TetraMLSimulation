@@ -114,13 +114,24 @@ def build_runs():
                 cur.update(json.load(open(os.path.join(rd, fn))))
             except (OSError, ValueError):
                 pass
+        sessions = []
+        try:
+            for ts in sorted(os.listdir(os.path.join(rd, "sessions")), reverse=True):
+                try:
+                    s = json.load(open(os.path.join(rd, "sessions", ts, "session.json")))
+                    s["dir"] = ts
+                    sessions.append(s)
+                except (OSError, ValueError):
+                    pass
+        except OSError:
+            pass
         out.append({
             "name": meta.get("name", d), "dir": d, "nodes": nodes, "job": job,
             "curriculum": cur,
             "robot": dashlib.robot_info(nodes) if nodes else None,
             "training": dashlib.training_info(rows, meta.get("steps")),
             "latest": rows[-1] if rows else None, "history": rows,
-            "videos": [f"vid/{d}/{v}" for v in vids],
+            "videos": [f"vid/{d}/{v}" for v in vids], "sessions": sessions,
             "active": running(job or ""),
         })
     return out
@@ -197,6 +208,15 @@ class H(BaseHTTPRequestHandler):
             if len(parts) == 4:
                 return self._file(os.path.join(CFG["runs_root"], parts[2], "videos",
                                                 os.path.basename(parts[3])), ranged=True)
+        if path.startswith("/sess/"):
+            p = path.split("/")                          # /sess/<run>/<ts>/<file>
+            if len(p) == 5:
+                sd = os.path.join(CFG["runs_root"], os.path.basename(p[2]), "sessions", os.path.basename(p[3]))
+                if p[4] == "progress.json":
+                    return self._send(200, json.dumps({"history": dashlib.read_progress(sd)}).encode(),
+                                      "application/json")
+                if p[4] == "final.mp4":
+                    return self._file(os.path.join(sd, "final.mp4"), ranged=True)
         return self._send(404, b"not found")
 
     def _send(self, code, body=b"", ctype="text/plain", extra=None):

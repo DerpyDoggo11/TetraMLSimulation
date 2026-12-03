@@ -55,6 +55,13 @@ button.go{background:var(--green)} button.warn{background:var(--yellow)} button.
 .cur .k{color:var(--purple);font-size:12px;display:block}
 .robot .k{color:var(--nord3);font-size:12px;display:block}
 .robot b{color:var(--nord6)}
-details.ppo{margin-top:10px} details.ppo summary{cursor:pointer;color:var(--frost);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+details.ppo,details.sessions{margin-top:10px}
+details.ppo summary,details.sessions summary{cursor:pointer;color:var(--frost);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 details.ppo .stats{margin-top:8px}
+.slist{margin:8px 0}
+.srow{padding:7px 9px;border-radius:7px;background:var(--nord2);margin-bottom:5px;font-size:13px;cursor:pointer}
+.srow:hover{background:var(--nord3)}
+.srow span{color:var(--nord6);font-weight:600}
+.dim{color:var(--nord3);font-size:12px}
+.sessions video{width:100%;border-radius:10px;margin-top:8px;background:#000}
 footer{color:var(--nord3);text-align:center;font-size:12px;padding:8px 0 20px}

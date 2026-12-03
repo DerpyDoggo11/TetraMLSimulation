@@ -16,8 +16,28 @@ async function postControl(action, target) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button[data-a]');
-  if (b) { b.disabled = true; postControl(b.dataset.a, b.dataset.t).finally(() => b.disabled = false); }
+  if (b) { b.disabled = true; postControl(b.dataset.a, b.dataset.t).finally(() => b.disabled = false); return; }
+  const sr = e.target.closest('.srow');
+  if (sr) showSession(sr.dataset.run, sr.dataset.ts);
 });
+
+const histCharts = {};
+async function showSession(run, ts) {
+  const canvas = document.getElementById('rhist_' + run), vid = document.getElementById('rsvid_' + run);
+  canvas.style.display = 'block';
+  if (!histCharts[run]) histCharts[run] = new Chart(canvas, {
+    type: 'line', data: { datasets: [{ label: 'reward (session)', data: [], borderColor: '#ebcb8b',
+      borderWidth: 2, pointRadius: 0, tension: .25 }] },
+    options: { animation: false, maintainAspectRatio: false,
+      scales: { x: { type: 'linear', ticks: { maxTicksLimit: 6, callback: v => v>=1e6?(v/1e6)+'M':v>=1e3?(v/1e3)+'k':v } },
+                y: { grid: { color: C.grid } } }, plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } } } });
+  try {
+    const d = await (await fetch(`sess/${run}/${ts}/progress.json?` + Date.now())).json();
+    histCharts[run].data.datasets[0].data = (d.history || []).map(x => ({ x: x.steps, y: x.reward }));
+    histCharts[run].update();
+  } catch (e) {}
+  vid.src = `sess/${run}/${ts}/final.mp4?` + Date.now(); vid.style.display = 'block'; vid.play().catch(() => {});
+}
 
 function renderMachine(m) {
   const host = document.getElementById('host'), box = document.getElementById('machine');
@@ -59,7 +79,11 @@ function runCard(r, i) {
       <video id="rvid_${r.dir}" autoplay loop muted playsinline></video>
       <div class="thumbs" id="rthumbs_${r.dir}"></div>
       <div class="chart"><canvas id="rchart_${r.dir}"></canvas></div>
-      <details class="ppo"><summary>PPO config</summary><div class="stats" id="rppo_${r.dir}"></div></details>`;
+      <details class="ppo"><summary>PPO config</summary><div class="stats" id="rppo_${r.dir}"></div></details>
+      <details class="sessions"><summary>Past sessions</summary>
+        <div class="slist" id="rsess_${r.dir}"></div>
+        <div class="chart" id="rhist_${r.dir}" style="display:none"></div>
+        <video id="rsvid_${r.dir}" loop muted playsinline style="display:none"></video></details>`;
     box.appendChild(el);
     charts[r.dir] = new Chart(document.getElementById('rchart_' + r.dir), {
       type: 'line', data: { datasets: [
@@ -97,6 +121,12 @@ function runCard(r, i) {
   const ppo = t.ppo || {};
   document.getElementById('rppo_' + r.dir).innerHTML = Object.entries(ppo)
     .map(([k, v]) => stat(k, v)).join('');
+  document.getElementById('rsess_' + r.dir).innerHTML = (r.sessions || []).length
+    ? (r.sessions).map(s => `<div class="srow" data-run="${r.dir}" data-ts="${s.dir}">
+        <span>${s.ts}</span> · ${fmt(s.final_steps)} steps · R ${s.final_reward}` +
+        (s.reach_max != null ? ` · reach ${(+s.reach_max).toFixed(2)} m` : '') +
+        (s.video ? ' · 🎞' : '') + `</div>`).join('')
+    : '<div class="dim">none yet — a session is archived each time a run is (re)started</div>';
   charts[r.dir].data.datasets[0].data = (r.history || []).map(x => ({ x: x.steps, y: x.reward }));
   charts[r.dir].data.datasets[1].data = (r.history || []).map(x => ({ x: x.steps, y: x.progress_m }));
   charts[r.dir].update();

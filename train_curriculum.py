@@ -6,8 +6,11 @@ targets get harder over time (anti-fixation). Run via the manager, e.g.:
     CUDA_VISIBLE_DEVICES=0 python train_curriculum.py --nodes 9 --out runs/n9
 """
 import argparse
+import csv as _csv
+import glob
 import json
 import os
+import shutil
 import time
 
 import numpy as np
@@ -29,6 +32,49 @@ def _atomic_write(path, obj):
 def body_ext(n):
     P = T.beam_pose(n)
     return float(np.linalg.norm(P - P.mean(0), axis=1).max())
+
+
+def archive_session(out):
+    """Before starting a new session, move the previous session's graph + a video + eval into
+    sessions/<timestamp>/ so it can be reviewed later. Weights (policy_latest.params) and the
+    curriculum frontier are left in place so the new session warm-starts and continues."""
+    prog = os.path.join(out, "progress.csv")
+    if not os.path.exists(prog):
+        return
+    steps = reward = 0
+    rows = 0
+    try:
+        with open(prog) as f:
+            for r in _csv.DictReader(f):
+                rows += 1
+                try:
+                    steps, reward = int(float(r["env_steps"])), float(r["episode_reward"])
+                except (ValueError, KeyError):
+                    pass
+    except OSError:
+        pass
+    if rows < 2:                                   # trivial/empty session (e.g. a crash) -> don't archive
+        return
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    sd = os.path.join(out, "sessions", ts)
+    os.makedirs(sd, exist_ok=True)
+    shutil.move(prog, os.path.join(sd, "progress.csv"))
+    for fn in ("eval.json", "curriculum.json", "train_state.json", "meta.json"):
+        p = os.path.join(out, fn)
+        if os.path.exists(p):
+            shutil.copy(p, sd)
+    vids = sorted(glob.glob(os.path.join(out, "videos", "vid_*.mp4")))
+    if vids:
+        shutil.copy(vids[-1], os.path.join(sd, "final.mp4"))
+    reach = None
+    try:
+        reach = json.load(open(os.path.join(sd, "curriculum.json"))).get("reach_max")
+    except (OSError, ValueError):
+        pass
+    _atomic_write(os.path.join(sd, "session.json"),
+                  {"ts": ts, "final_steps": steps, "final_reward": round(reward, 2), "rows": rows,
+                   "reach_max": reach, "video": vids != [], "archived_at": _now()})
+    print(f"archived previous session -> sessions/{ts} ({steps:,} steps, reward {reward:.1f})", flush=True)
 
 
 def read_frontier(out, ext):
@@ -54,6 +100,7 @@ def main():
     ap.add_argument("--stage-steps", type=int, default=traincfg.CURRICULUM["stage_steps"])
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    archive_session(a.out)                      # save the previous run's data/graph/video, then continue
     import snake_rl as S                       # imports jax/mujoco (this runs on a GPU)
     ext = body_ext(a.nodes)
     total, stage = 0, 0
