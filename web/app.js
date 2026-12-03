@@ -54,6 +54,7 @@ function runCard(r, i) {
           <button class="warn" data-a="restart" data-t="${r.job}">⟳</button>
           <button class="stop" data-a="stop" data-t="${r.job}">■</button></div></div>
       <div class="stats" id="rtrain_${r.dir}"></div>
+      <div class="stats cur" id="rcur_${r.dir}"></div>
       <div class="robot" id="rrobot_${r.dir}"></div>
       <video id="rvid_${r.dir}" autoplay loop muted playsinline></video>
       <div class="thumbs" id="rthumbs_${r.dir}"></div>
@@ -81,6 +82,13 @@ function runCard(r, i) {
     stat('closed (m)', t.progress_m != null ? t.progress_m.toFixed(3) : '—') +
     stat('collision', t.collision != null ? t.collision.toFixed(4) : '—') +
     stat('speed m/s', t.speed != null ? t.speed.toFixed(4) : '—');
+  const cu = r.curriculum || {};
+  document.getElementById('rcur_' + r.dir).innerHTML = (cu.reach_max == null) ? '' :
+    stat('curriculum stage', cu.stage ?? '—') +
+    stat('target range', `${(cu.reach_min ?? 0).toFixed(2)}–${(cu.reach_max ?? 0).toFixed(2)} m`) +
+    stat('CPU eval reached', cu.success_frac != null ? (cu.success_frac * 100).toFixed(0) + '%' : '—') +
+    stat('eval dist', cu.mean_dist_m != null ? cu.mean_dist_m.toFixed(3) + ' m' : '—') +
+    stat('fidelity', cu.fidelity || '—');
   const rb = r.robot;
   document.getElementById('rrobot_' + r.dir).innerHTML = !rb ? '' :
     stat('nodes', rb.nodes) + stat('actuators', rb.actuators) + stat('sections', rb.sections) +

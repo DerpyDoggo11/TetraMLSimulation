@@ -113,7 +113,7 @@ class SnakeCrawl(Env):
     """Action: per-actuator speed command in [-1, 1] x MAX_SPEED (lead screws are speed-limited).
     Observation: n_nodes x F per-node features, flattened (layout fixed per node, so any length works)."""
 
-    def __init__(self, n_nodes=T.N):
+    def __init__(self, n_nodes=T.N, reach=None):
         self.n = n_nodes
         self.edges = T.chain_edges(n_nodes)
         self.mj = mujoco.MjModel.from_xml_string(T.build_xml(T.beam_pose(n_nodes), rl=True))
@@ -140,8 +140,10 @@ class SnakeCrawl(Env):
         _P0 = T.beam_pose(n_nodes)
         self._start_c = jp.asarray(_P0.mean(0))                   # rest centroid, for sampling targets
         self._body_ext = float(np.linalg.norm(_P0 - _P0.mean(0), axis=1).max())   # body half-extent
-        self._tmin = self._body_ext + 0.04      # sample targets just OUTSIDE the body (any node count),
-        self._tmax = self._body_ext + 0.24      # out to ~body+24 cm
+        if reach is not None:                   # curriculum override: (min, max) target distance in metres
+            self._tmin, self._tmax = float(reach[0]), float(reach[1])
+        else:                                   # default: just OUTSIDE the body (any node count), to ~body+24 cm
+            self._tmin, self._tmax = self._body_ext + 0.04, self._body_ext + 0.24
 
     def _collision(self, P):
         """Total self-penetration (metres) treating struts as capsules (R_STRUT) and nodes as
@@ -319,13 +321,16 @@ def adapt_params(params, obs_size):
     return (fresh, *params[1:])
 
 
-def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_evals"], episode_length=EPISODE_LEN):
+def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_evals"],
+          episode_length=EPISODE_LEN, reach=None, step_offset=0, csv_mode="w"):
     os.makedirs(out, exist_ok=True)
-    env, t0 = SnakeCrawl(n_nodes), time.time()
-    print(f"robot: {n_nodes} nodes, {env.action_size} actuators, {n_nodes - 3} tetrahedral sections")
-    log = open(os.path.join(out, "progress.csv"), "w", newline="")
+    env, t0 = SnakeCrawl(n_nodes, reach=reach), time.time()
+    rtxt = f"  reach {reach[0]:.2f}-{reach[1]:.2f} m" if reach else ""
+    print(f"robot: {n_nodes} nodes, {env.action_size} actuators, {n_nodes - 3} tetrahedral sections{rtxt}")
+    log = open(os.path.join(out, "progress.csv"), csv_mode, newline="")
     writer = csv.writer(log)
-    writer.writerow(["env_steps", "minutes", "episode_reward", "progress_m", "collision", "speed"])
+    if csv_mode == "w":
+        writer.writerow(["env_steps", "minutes", "episode_reward", "progress_m", "collision", "speed"])
 
     def progress(num_steps, metrics):
         r = float(metrics["eval/episode_reward"])
@@ -333,9 +338,9 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_
         col = float(metrics.get("eval/episode_collision", np.nan))
         spd = float(metrics.get("eval/episode_speed", np.nan))
         mins = (time.time() - t0) / 60
-        writer.writerow([num_steps, f"{mins:.1f}", f"{r:.2f}", f"{p:.3f}", f"{col:.4f}", f"{spd:.4f}"])
+        writer.writerow([step_offset + num_steps, f"{mins:.1f}", f"{r:.2f}", f"{p:.3f}", f"{col:.4f}", f"{spd:.4f}"])
         log.flush()
-        print(f"{num_steps:>11,d} steps  {mins:6.1f} min  reward {r:8.2f}  closed {p:6.3f} m  collide {col:7.4f}", flush=True)
+        print(f"{step_offset + num_steps:>11,d} steps  {mins:6.1f} min  reward {r:8.2f}  closed {p:6.3f} m  collide {col:7.4f}", flush=True)
 
     def save(step, make_policy, params):        # checkpoint at every eval (Kaggle sessions end at 12 h)
         brax_model.save_params(os.path.join(out, "policy_latest.params"), params)
@@ -347,7 +352,7 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_
         extra["restore_params"] = adapt_params(brax_model.load_params(init), env.observation_size)
         print(f"warm start from {init}")
     _, params, _ = ppo.train(
-        environment=env, eval_env=SnakeCrawl(n_nodes),  # separate instance: brax's domain-randomization
+        environment=env, eval_env=SnakeCrawl(n_nodes, reach=reach),  # separate instance: brax's domain-randomization
                                                         # wrapper mutates env.sys with a tracer, which leaks
                                                         # into eval if eval_env defaults to the training env
         num_timesteps=steps, num_evals=num_evals, num_eval_envs=traincfg.PPO["num_eval_envs"],

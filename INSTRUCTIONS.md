@@ -1,10 +1,17 @@
 # TetraMLSimulation — run & monitor guide
 
 Set-point DRL for the tetrahelix snake: it learns to crawl toward a 3-D target while avoiding
-self-collision. A **manager service** runs on boot, trains the **9-node robot on GPU0** and the
-**12-node on GPU1** (one run can't span both GPUs on this Pascal hardware), renders videos on the
-**CPU**, and serves a **live, password-protected dashboard** at a **stable Tailscale Funnel URL**.
-You control everything (Start / Stop / Restart) from the website — no SSH needed after setup.
+self-collision. A **manager service** runs on boot and drives four jobs: **9-node curriculum
+training on GPU0**, **12-node on GPU1**, **CPU high-fidelity eval + curriculum controller**, and
+**CPU video rendering** — then serves a **live, password-protected dashboard** at a **stable
+Tailscale Funnel URL**. You control everything (Start / Stop / Restart) from the website.
+
+**Curriculum (anti-fixation):** each GPU trains in warm-started stages starting with *close*
+targets, and the CPU periodically re-simulates the latest policy at higher physics fidelity
+(Newton x20) to measure how far it can actually reach; when it succeeds, the CPU **extends the
+target frontier** so the robot must keep finding new locomotion instead of fixating on stretching.
+The entropy bonus is also raised for more exploration. Tune it in `traincfg.py` (`CURRICULUM`,
+`entropy_cost`).
 
 ## 0. One-time setup
 

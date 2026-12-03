@@ -108,8 +108,15 @@ def build_runs():
         except OSError:
             vids = []
         job = meta.get("job") or (f"train{nodes}" if nodes is not None else None)
+        cur = {}
+        for fn in ("curriculum.json", "train_state.json", "eval.json"):
+            try:
+                cur.update(json.load(open(os.path.join(rd, fn))))
+            except (OSError, ValueError):
+                pass
         out.append({
             "name": meta.get("name", d), "dir": d, "nodes": nodes, "job": job,
+            "curriculum": cur,
             "robot": dashlib.robot_info(nodes) if nodes else None,
             "training": dashlib.training_info(rows, meta.get("steps")),
             "latest": rows[-1] if rows else None, "history": rows,
@@ -254,10 +261,10 @@ def main():
     CFG.update(project=project, web=os.path.join(project, a.web),
                runs_root=os.path.join(project, a.runs_root), autostart=a.autostart)
 
-    def train_cmd(nodes, gpu):
+    def train_cmd(nodes, gpu):      # staged curriculum trainer, one robot per GPU
         run = f"n{nodes}"
         JOBS[f"train{nodes}"] = {
-            "cmd": f"source env.sh; python snake_rl.py --nodes {nodes} --steps {a.steps} "
+            "cmd": f"source env.sh; python train_curriculum.py --nodes {nodes} "
                    f"--envs {a.envs} --out {a.runs_root}/{run}",
             "env": {"CUDA_VISIBLE_DEVICES": str(gpu)}, "run": run, "nodes": nodes,
             "steps": a.steps, "label": f"{nodes}-node"}
@@ -266,15 +273,13 @@ def main():
     JOBS["render"] = {"cmd": f"source env.sh; JAX_PLATFORMS=cpu MUJOCO_GL=egl "
                              f"python render_loop.py --runs-root {a.runs_root} --interval {a.interval}",
                       "env": {}}
-    if a.cpu_threads > 0:            # third training run on the CPU, pinned + niced so the terminal is usable
-        cnodes = a.cpu_nodes or a.nodes0
+    if a.cpu_threads > 0:            # CPU job: high-fidelity eval + curriculum controller (pinned + niced)
         cores = f"0-{a.cpu_threads - 1}"
-        JOBS["traincpu"] = {
+        JOBS["cpueval"] = {
             "cmd": f"source env.sh; JAX_PLATFORMS=cpu OMP_NUM_THREADS={a.cpu_threads} "
                    f"taskset -c {cores} nice -n {a.cpu_nice} "
-                   f"python snake_rl.py --nodes {cnodes} --steps {a.steps} --envs {a.cpu_envs} "
-                   f"--out {a.runs_root}/ncpu",
-            "env": {}, "run": "ncpu", "nodes": cnodes, "steps": a.steps, "label": f"{cnodes}-node (CPU)"}
+                   f"python hifi_eval.py --runs-root {a.runs_root} --interval {a.interval}",
+            "env": {}}
 
     signal.signal(signal.SIGTERM, lambda *_: (control("stop", "all"), os._exit(0)))
     if not os.environ.get("DASH_PASSWORD"):

@@ -10,9 +10,25 @@ PPO = {
     "unroll_length": 20,
     "discounting": 0.98,
     "learning_rate": 3e-4,
-    "entropy_cost": 1e-2,
+    "entropy_cost": 2e-2,          # raised for more exploration (less fixating on one tactic)
     "reward_scaling": 0.1,
     "episode_length": 1000,     # 20 s at 50 Hz
     "num_evals": 100,           # how often progress is logged (every ~1% of steps) -> live dashboard
     "num_eval_envs": 16,        # small/cheap eval rollouts so frequent evals add little overhead
 }
+
+# Curriculum: start with close targets (dense reward, learns to move at all), then the CPU eval
+# controller ramps the frontier out so the policy must keep finding new locomotion (anti-fixation).
+# Distances are OFFSETS added to the robot's body half-extent (body_ext), in metres.
+CURRICULUM = {
+    "stage_steps": 3_000_000,   # env steps per warm-started stage before re-reading the frontier
+    "reach_start": [0.03, 0.09],  # first stage: targets just past the body (reachable with small motion)
+    "reach_cap": 0.45,          # don't push the far edge past body_ext + this
+    "reach_step": 0.05,         # how much the CPU controller extends the far edge on a passed stage
+    "success_tol": 0.05,        # "reached" if the high-fidelity rollout ends within 5 cm of the target
+    "success_frac": 0.5,        # advance the frontier once >=50% of eval targets are reached
+    "eval_targets": 4,          # directions the CPU evaluates per checkpoint (kept small; CPU is slow)
+    "eval_seconds": 12.0,       # high-fidelity rollout length
+    "hifi_iterations": 20,      # Newton solver iterations for eval (vs 4 in training) = higher fidelity
+}
+
