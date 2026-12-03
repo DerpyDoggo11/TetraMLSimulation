@@ -319,7 +319,7 @@ def adapt_params(params, obs_size):
     return (fresh, *params[1:])
 
 
-def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length=EPISODE_LEN):
+def train(n_nodes, steps, num_envs, out, init=None, num_evals=traincfg.PPO["num_evals"], episode_length=EPISODE_LEN):
     os.makedirs(out, exist_ok=True)
     env, t0 = SnakeCrawl(n_nodes), time.time()
     print(f"robot: {n_nodes} nodes, {env.action_size} actuators, {n_nodes - 3} tetrahedral sections")
@@ -350,7 +350,8 @@ def train(n_nodes, steps, num_envs, out, init=None, num_evals=20, episode_length
         environment=env, eval_env=SnakeCrawl(n_nodes),  # separate instance: brax's domain-randomization
                                                         # wrapper mutates env.sys with a tracer, which leaks
                                                         # into eval if eval_env defaults to the training env
-        num_timesteps=steps, num_evals=num_evals, episode_length=episode_length,
+        num_timesteps=steps, num_evals=num_evals, num_eval_envs=traincfg.PPO["num_eval_envs"],
+        episode_length=episode_length,
         normalize_observations=False, reward_scaling=traincfg.PPO["reward_scaling"], action_repeat=1,
         unroll_length=traincfg.PPO["unroll_length"], num_minibatches=traincfg.PPO["num_minibatches"],
         num_updates_per_batch=traincfg.PPO["num_updates_per_batch"], discounting=traincfg.PPO["discounting"],

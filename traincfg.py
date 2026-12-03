@@ -13,5 +13,6 @@ PPO = {
     "entropy_cost": 1e-2,
     "reward_scaling": 0.1,
     "episode_length": 1000,     # 20 s at 50 Hz
-    "num_evals": 40,
+    "num_evals": 100,           # how often progress is logged (every ~1% of steps) -> live dashboard
+    "num_eval_envs": 16,        # small/cheap eval rollouts so frequent evals add little overhead
 }
