@@ -39,7 +39,8 @@ def start(name):
     if job.get("run"):                                   # training job -> set up its run dir + meta
         rd = os.path.join(CFG["runs_root"], job["run"])
         os.makedirs(os.path.join(rd, "videos"), exist_ok=True)
-        json.dump({"name": job["label"], "nodes": job["nodes"], "steps": job["steps"], "target": None},
+        json.dump({"name": job["label"], "nodes": job["nodes"], "steps": job["steps"],
+                   "target": None, "job": name},
                   open(os.path.join(rd, "meta.json"), "w"))
     logp = os.path.join(CFG["runs_root"], name + ".log")
     os.makedirs(CFG["runs_root"], exist_ok=True)
@@ -106,13 +107,14 @@ def build_runs():
             vids = sorted((v for v in os.listdir(os.path.join(rd, "videos")) if v.endswith(".mp4")), reverse=True)
         except OSError:
             vids = []
+        job = meta.get("job") or (f"train{nodes}" if nodes is not None else None)
         out.append({
-            "name": meta.get("name", d), "dir": d, "nodes": nodes,
+            "name": meta.get("name", d), "dir": d, "nodes": nodes, "job": job,
             "robot": dashlib.robot_info(nodes) if nodes else None,
             "training": dashlib.training_info(rows, meta.get("steps")),
             "latest": rows[-1] if rows else None, "history": rows,
             "videos": [f"vid/{d}/{v}" for v in vids],
-            "active": running(f"train{nodes}") if nodes is not None else False,
+            "active": running(job or ""),
         })
     return out
 
@@ -242,6 +244,11 @@ def main():
     ap.add_argument("--port", type=int, default=8787)
     ap.add_argument("--host", default="0.0.0.0", help="bind address (0.0.0.0 for tailnet access + Funnel)")
     ap.add_argument("--autostart", action="store_true")
+    # extra CPU training run (JAX on CPU), capped so the terminal stays responsive
+    ap.add_argument("--cpu-threads", type=int, default=6, help="CPU cores for the CPU run (0 disables it)")
+    ap.add_argument("--cpu-nodes", type=int, default=0, help="robot size for the CPU run (0 = same as --nodes0)")
+    ap.add_argument("--cpu-envs", type=int, default=64)
+    ap.add_argument("--cpu-nice", type=int, default=10)
     a = ap.parse_args()
     project = os.path.abspath(a.project)
     CFG.update(project=project, web=os.path.join(project, a.web),
@@ -259,6 +266,15 @@ def main():
     JOBS["render"] = {"cmd": f"source env.sh; JAX_PLATFORMS=cpu MUJOCO_GL=egl "
                              f"python render_loop.py --runs-root {a.runs_root} --interval {a.interval}",
                       "env": {}}
+    if a.cpu_threads > 0:            # third training run on the CPU, pinned + niced so the terminal is usable
+        cnodes = a.cpu_nodes or a.nodes0
+        cores = f"0-{a.cpu_threads - 1}"
+        JOBS["traincpu"] = {
+            "cmd": f"source env.sh; JAX_PLATFORMS=cpu OMP_NUM_THREADS={a.cpu_threads} "
+                   f"taskset -c {cores} nice -n {a.cpu_nice} "
+                   f"python snake_rl.py --nodes {cnodes} --steps {a.steps} --envs {a.cpu_envs} "
+                   f"--out {a.runs_root}/ncpu",
+            "env": {}, "run": "ncpu", "nodes": cnodes, "steps": a.steps, "label": f"{cnodes}-node (CPU)"}
 
     signal.signal(signal.SIGTERM, lambda *_: (control("stop", "all"), os._exit(0)))
     if not os.environ.get("DASH_PASSWORD"):

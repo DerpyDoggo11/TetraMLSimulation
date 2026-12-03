@@ -50,9 +50,9 @@ function runCard(r, i) {
     el = document.createElement('section'); el.className = 'card'; el.id = 'run_' + r.dir;
     el.innerHTML = `<div class="rhead"><h2>${r.name} <span class="dot" id="rdot_${r.dir}"></span></h2>
         <div class="controls">
-          <button class="go" data-a="start" data-t="train${r.nodes}">▶</button>
-          <button class="warn" data-a="restart" data-t="train${r.nodes}">⟳</button>
-          <button class="stop" data-a="stop" data-t="train${r.nodes}">■</button></div></div>
+          <button class="go" data-a="start" data-t="${r.job}">▶</button>
+          <button class="warn" data-a="restart" data-t="${r.job}">⟳</button>
+          <button class="stop" data-a="stop" data-t="${r.job}">■</button></div></div>
       <div class="stats" id="rtrain_${r.dir}"></div>
       <div class="robot" id="rrobot_${r.dir}"></div>
       <video id="rvid_${r.dir}" autoplay loop muted playsinline></video>
