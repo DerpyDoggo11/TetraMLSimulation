@@ -72,8 +72,8 @@ REACH_TOL = 0.03          # within 3 cm of the target counts as "reached"
 REACH_BONUS = 2.0         # per-step bonus while within REACH_TOL
 COLLISION_W = 10.0        # penalty per metre of self-intersection (kept well below the progress signal)
 R_STRUT = 0.006           # strut capsule radius (~half MOTOR width) used as a self-collision hitbox
-TARGET_MIN, TARGET_MAX = 0.20, 0.40   # target distance from the start centroid; > body half-extent (0.17)
-                                      # so the goal sits clearly OUTSIDE the robot, not inside it
+# target distance from the start centroid is sized per robot in SnakeCrawl.__init__ (body_ext + 0.04..0.24),
+# so the goal always sits OUTSIDE the body for any node count (9, 12, ...)
 FRICTION_RANGE = (0.6, 1.4)
 KP_RANGE = (0.8, 1.2)
 F = 19                    # features per node, see SnakeCrawl._obs
@@ -135,7 +135,11 @@ class SnakeCrawl(Env):
         ns = [(k, e) for k in range(n_nodes) for e in range(E)    # node vs non-incident strut
               if k not in self.edges[e]]
         self._nsN = jp.array([k for k, e in ns]); self._nsE = jp.array([e for k, e in ns])
-        self._start_c = jp.asarray(T.beam_pose(n_nodes).mean(0))  # rest centroid, for sampling targets
+        _P0 = T.beam_pose(n_nodes)
+        self._start_c = jp.asarray(_P0.mean(0))                   # rest centroid, for sampling targets
+        self._body_ext = float(np.linalg.norm(_P0 - _P0.mean(0), axis=1).max())   # body half-extent
+        self._tmin = self._body_ext + 0.04      # sample targets just OUTSIDE the body (any node count),
+        self._tmax = self._body_ext + 0.24      # out to ~body+24 cm
 
     def _collision(self, P):
         """Total self-penetration (metres) treating struts as capsules (R_STRUT) and nodes as
@@ -192,7 +196,7 @@ class SnakeCrawl(Env):
         rng, key = jax.random.split(rng)
         k1, k2, k3 = jax.random.split(key, 3)                  # random reachable target each episode
         ang = jax.random.uniform(k1, (), maxval=2 * jp.pi)
-        rad = jax.random.uniform(k2, (), minval=TARGET_MIN, maxval=TARGET_MAX)
+        rad = jax.random.uniform(k2, (), minval=self._tmin, maxval=self._tmax)
         dz = jax.random.uniform(k3, (), minval=0.0, maxval=0.05)
         target = self._start_c + jp.array([rad * jp.cos(ang), rad * jp.sin(ang), dz])
         return self.reset_to(rng, target)
@@ -362,7 +366,7 @@ def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=54
     env = SnakeCrawl(n_nodes)
     # `target` is an OFFSET from the start centroid (so it's node-count independent and clearly
     # outside the body); default = 30 cm ahead.
-    offset = np.array([0.30, 0.0, 0.02]) if target is None else np.asarray(target, dtype=float).reshape(3)
+    offset = np.array([env._body_ext + 0.13, 0.0, 0.02]) if target is None else np.asarray(target, dtype=float).reshape(3)
     target = np.asarray(env._start_c, dtype=float) + offset
     params = adapt_params(brax_model.load_params(params_path), env.observation_size)
     nets = make_networks(env.observation_size, env.action_size)
