@@ -4,6 +4,13 @@ const C = { nord3:'#4c566a', frost:'#88c0d0', green:'#a3be8c', grid:'rgba(216,22
 Chart.defaults.color = C.txt; Chart.defaults.borderColor = C.grid;
 const COLORS = ['#88c0d0', '#a3be8c', '#b48ead', '#ebcb8b'];
 
+// de-dupe by step + sort ascending so the line always draws left-to-right (the raw CSV can contain
+// backward/overlapping steps from past restarts, which otherwise slash across the chart)
+function series(history, key) {
+  const m = new Map();
+  (history || []).forEach(r => { if (r.steps != null && r[key] != null) m.set(r.steps, r[key]); });
+  return [...m.keys()].sort((a, b) => a - b).map(x => ({ x, y: m.get(x) }));
+}
 const stat = (k, v) => `<div><span class="k">${k}</span><b>${v}</b></div>`;
 const fmt = n => n == null ? '—' : n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'k' : n;
 const bar = (cls, pct, label) =>
@@ -33,7 +40,7 @@ async function showSession(run, ts) {
                 y: { grid: { color: C.grid } } }, plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } } } });
   try {
     const d = await (await fetch(`sess/${run}/${ts}/progress.json?` + Date.now())).json();
-    histCharts[run].data.datasets[0].data = (d.history || []).map(x => ({ x: x.steps, y: x.reward }));
+    histCharts[run].data.datasets[0].data = series(d.history, 'reward');
     histCharts[run].update();
   } catch (e) {}
   vid.src = `sess/${run}/${ts}/final.mp4?` + Date.now(); vid.style.display = 'block'; vid.play().catch(() => {});
@@ -127,8 +134,8 @@ function runCard(r, i) {
         (s.reach_max != null ? ` · reach ${(+s.reach_max).toFixed(2)} m` : '') +
         (s.video ? ' · 🎞' : '') + `</div>`).join('')
     : '<div class="dim">none yet — a session is archived each time a run is (re)started</div>';
-  charts[r.dir].data.datasets[0].data = (r.history || []).map(x => ({ x: x.steps, y: x.reward }));
-  charts[r.dir].data.datasets[1].data = (r.history || []).map(x => ({ x: x.steps, y: x.progress_m }));
+  charts[r.dir].data.datasets[0].data = series(r.history, 'reward');
+  charts[r.dir].data.datasets[1].data = series(r.history, 'progress_m');
   charts[r.dir].update();
   const vids = r.videos || [], main = document.getElementById('rvid_' + r.dir);
   if (vids.length && vsrc[r.dir] !== vids[0]) {
