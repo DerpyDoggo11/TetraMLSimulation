@@ -35,11 +35,20 @@ def body_ext(n):
 
 
 def latest_backup(out):
-    """Newest out-of-tree backup checkpoint for this run, if any (see snake_rl.train save())."""
+    """Newest out-of-tree ORBAX backup checkpoint dir for this run, if any (see snake_rl.train save())."""
     run = os.path.basename(os.path.normpath(out)) or "run"
     bdir = os.path.expanduser(os.path.join("~/tetra-checkpoints", run))
-    cks = sorted(glob.glob(os.path.join(bdir, "step_*.params")))
+    cks = sorted(d for d in glob.glob(os.path.join(bdir, "orbax_*")) if os.path.isdir(d))
     return cks[-1] if cks else None
+
+
+def last_step(out):
+    """Last cumulative env_steps logged in progress.csv (0 if none) — used to resume the step count."""
+    try:
+        rows = list(_csv.DictReader(open(os.path.join(out, "progress.csv"))))
+        return int(float(rows[-1]["env_steps"])) if rows else 0
+    except (OSError, ValueError, KeyError, IndexError):
+        return 0
 
 
 def archive_session(out):
@@ -108,15 +117,22 @@ def main():
     ap.add_argument("--stage-steps", type=int, default=traincfg.CURRICULUM["stage_steps"])
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    archive_session(a.out)                      # save the previous run's data/graph/video, then continue
+    orbax_latest = os.path.join(a.out, "orbax_latest")
+    have_ckpt = os.path.isdir(orbax_latest) or latest_backup(a.out) is not None
+    resume = last_step(a.out)
     import snake_rl as S                       # imports jax/mujoco (this runs on a GPU)
     ext = body_ext(a.nodes)
-    total, stage = 0, 0
+    if have_ckpt and resume > 0:               # a restart -> CONTINUE the same session (keep step count + graph)
+        total = resume
+        print(f"resuming existing session at {total:,} steps", flush=True)
+    else:                                      # genuine fresh start -> bank any old data, start a new session
+        archive_session(a.out)
+        total = 0
+    stage = 0
     while total < a.budget:
         rmin, rmax = read_frontier(a.out, ext)
-        ckpt = os.path.join(a.out, "policy_latest.params")
-        init = ckpt if os.path.exists(ckpt) else latest_backup(a.out)
-        src = "none" if not init else ("latest" if init == ckpt else f"backup {os.path.basename(init)}")
+        init = orbax_latest if os.path.isdir(orbax_latest) else latest_backup(a.out)   # warm-start = ORBAX dir
+        src = "none" if not init else ("orbax_latest" if init == orbax_latest else os.path.basename(init))
         print(f"[stage {stage}] total {total:,} steps  reach {rmin:.2f}-{rmax:.2f} m  warm-start={src}", flush=True)
         _atomic_write(os.path.join(a.out, "train_state.json"),
                       {"stage": stage, "total_steps": total, "reach_min": rmin, "reach_max": rmax,
