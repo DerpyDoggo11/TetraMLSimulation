@@ -8,8 +8,25 @@ Each run dir has meta.json {name,nodes,target}, policy_latest.params, and gets v
 import argparse
 import glob
 import json
+import math
 import os
 import time
+
+_VI = {}          # per-run rotation index, to vary the demo target each render
+_NDIR = 6
+
+
+def varied_offset(rd, run):
+    """A goal OFFSET from the start centroid that rotates each render (different direction every
+    video), at the run's current curriculum distance — so videos show how it reacts to new goals."""
+    try:
+        rmax = float(json.load(open(os.path.join(rd, "curriculum.json")))["reach_max"])
+    except (OSError, ValueError, KeyError):
+        rmax = 0.30
+    i = _VI.get(run, 0)
+    _VI[run] = i + 1
+    ang = 2 * math.pi * (i % _NDIR) / _NDIR
+    return [round(rmax * math.cos(ang), 3), round(rmax * math.sin(ang), 3), 0.02]
 
 
 def main():
@@ -42,7 +59,7 @@ def main():
             except (OSError, ValueError):
                 meta = {}
             nodes = meta.get("nodes", 9)
-            target = meta.get("target")
+            target = varied_offset(rd, d)                # rotate the goal each render (reaction to change)
             vdir = os.path.join(rd, "videos")
             os.makedirs(vdir, exist_ok=True)
             rows = dashlib.read_progress(rd)

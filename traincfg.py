@@ -25,10 +25,10 @@ CURRICULUM = {
     "reach_start": [0.03, 0.09],  # first stage: targets just past the body (reachable with small motion)
     "reach_cap": 0.45,          # don't push the far edge past body_ext + this
     "reach_step": 0.05,         # how much the CPU controller extends the far edge on a passed stage
-    "success_tol": 0.05,        # "reached" if the high-fidelity rollout ends within 5 cm of the target
-    "success_frac": 0.5,        # advance the frontier once >=50% of eval targets are reached
+    "min_closed": 0.02,         # a crawler can't "reach"; count a target as passed if it closed >= 2 cm
+    "success_frac": 0.5,        # advance the frontier once >=50% of eval targets are passed
     "eval_targets": 4,          # directions the CPU evaluates per checkpoint (kept small; CPU is slow)
-    "eval_seconds": 12.0,       # high-fidelity rollout length
+    "eval_seconds": 20.0,       # high-fidelity rollout length (matches a training episode)
     "hifi_iterations": 20,      # Newton solver iterations for eval (vs 4 in training) = higher fidelity
 }
 

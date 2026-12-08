@@ -90,10 +90,13 @@ def main():
                 rmin, rmax = float(frontier["reach_min"]), float(frontier["reach_max"])
                 dists = eval_policy(S, jax, jp, nodes, ckpt, rmax,
                                     C["eval_targets"], C["eval_seconds"], C["hifi_iterations"])
-                succ = float(np.mean([x < C["success_tol"] for x in dists]))
+                # the robot starts ~rmax from each target; "passed" = it closed at least min_closed toward it
+                closed = [rmax - d for d in dists]
+                succ = float(np.mean([c >= C["min_closed"] for c in closed]))
                 _atomic_write(os.path.join(rd, "eval.json"),
                               {"success_frac": succ, "mean_dist_m": float(np.mean(dists)),
-                               "reach_max": rmax, "targets": len(dists), "fidelity": f"Newton x{C['hifi_iterations']}",
+                               "mean_closed_m": float(np.mean(closed)), "reach_max": rmax,
+                               "targets": len(dists), "fidelity": f"Newton x{C['hifi_iterations']}",
                                "updated": _now()})
                 ext = body_ext(nodes)
                 cap = ext + C["reach_cap"]

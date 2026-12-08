@@ -72,10 +72,12 @@ _jax_compat()
 CTRL_DT = 0.02            # policy runs at 50 Hz
 EPISODE_LEN = 1000        # 20 s episodes
 SPEED_W = 100.0           # reward per (m/s) of centroid speed toward the target -> the MAIN signal
-ACTION_W = 0.01           # small penalty on actuator effort
+# NOTE: per-step penalties accumulate over the 1000-step episode while the progress reward telescopes,
+# so these are deliberately TINY — otherwise the policy just freezes to avoid them (observed at 25M steps).
+ACTION_W = 0.02           # effort penalty (per-step mean(action^2), NOT scaled by actuator count)
 REACH_TOL = 0.03          # within 3 cm of the target counts as "reached"
 REACH_BONUS = 2.0         # per-step bonus while within REACH_TOL
-COLLISION_W = 10.0        # penalty per metre of self-intersection (kept well below the progress signal)
+COLLISION_W = 1.5         # self-intersection penalty; kept small enough not to out-weigh moving
 R_STRUT = 0.006           # strut capsule radius (~half MOTOR width) used as a self-collision hitbox
 # target distance from the start centroid is sized per robot in SnakeCrawl.__init__ (body_ext + 0.04..0.24),
 # so the goal always sits OUTSIDE the body for any node count (9, 12, ...)
@@ -219,7 +221,7 @@ class SnakeCrawl(Env):
         reached = (dist1 < REACH_TOL).astype(jp.float32)
         bad = jp.isnan(d.qpos).any() | (c1[2] > 0.5)          # blown-up physics -> end episode
         reward = jp.where(bad, 0.0,
-                          SPEED_W * v_toward - ACTION_W * jp.mean(action**2) * self.action_size
+                          SPEED_W * v_toward - ACTION_W * jp.mean(action**2)
                           - COLLISION_W * collision + REACH_BONUS * reached)
         progress = jp.where(bad, 0.0, dist0 - dist1)           # metres closed this step; brax sums per episode
         done = bad.astype(jp.float32)                          # only physics blow-up ends the episode;
