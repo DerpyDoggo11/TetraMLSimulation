@@ -206,8 +206,8 @@ class SnakeCrawl(Env):
         k1, k2, k3 = jax.random.split(key, 3)                  # random reachable target each episode
         ang = jax.random.uniform(k1, (), maxval=2 * jp.pi)
         rad = jax.random.uniform(k2, (), minval=self._tmin, maxval=self._tmax)
-        dz = jax.random.uniform(k3, (), minval=0.0, maxval=0.05)
-        target = self._start_c + jp.array([rad * jp.cos(ang), rad * jp.sin(ang), dz])
+        dz = jax.random.uniform(k3, (), minval=-0.02, maxval=0.22)  # bigger elevation spread -> targets
+        target = self._start_c + jp.array([rad * jp.cos(ang), rad * jp.sin(ang), dz])  # at varied angles/heights
         return self.reset_to(rng, target)
 
     def step(self, state, action):

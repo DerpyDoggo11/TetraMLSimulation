@@ -26,7 +26,8 @@ def varied_offset(rd, run):
     i = _VI.get(run, 0)
     _VI[run] = i + 1
     ang = 2 * math.pi * (i % _NDIR) / _NDIR
-    return [round(rmax * math.cos(ang), 3), round(rmax * math.sin(ang), 3), 0.02]
+    dz = 0.02 + 0.18 * (i % 3) / 2.0                 # vary elevation too (different angle each video)
+    return [round(rmax * math.cos(ang), 3), round(rmax * math.sin(ang), 3), round(dz, 3)]
 
 
 def main():

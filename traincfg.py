@@ -23,8 +23,9 @@ PPO = {
 CURRICULUM = {
     "stage_steps": 3_000_000,   # env steps per warm-started stage before re-reading the frontier
     "reach_start": [0.03, 0.09],  # first stage: targets just past the body (reachable with small motion)
-    "reach_cap": 0.45,          # don't push the far edge past body_ext + this
-    "reach_step": 0.05,         # how much the CPU controller extends the far edge on a passed stage
+    "reach_cap": 1.20,          # don't push the far edge past body_ext + this (raised: forces sustained
+                                # locomotion / "walking" to much farther goals, ~6-8 body lengths out)
+    "reach_step": 0.08,         # how much the CPU controller extends the far edge on a passed stage
     "min_closed": 0.02,         # a crawler can't "reach"; count a target as passed if it closed >= 2 cm
     "success_frac": 0.5,        # advance the frontier once >=50% of eval targets are passed
     "eval_targets": 4,          # directions the CPU evaluates per checkpoint (kept small; CPU is slow)
