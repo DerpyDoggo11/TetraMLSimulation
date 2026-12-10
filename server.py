@@ -290,7 +290,13 @@ def main():
             "steps": a.steps, "label": f"{nodes}-node"}
     train_cmd(a.nodes0, 0)
     train_cmd(a.nodes1, 1)
-    JOBS["render"] = {"cmd": f"source env.sh; JAX_PLATFORMS=cpu MUJOCO_GL=egl "
+    # Render on the CPU end-to-end: policy/physics via JAX_PLATFORMS=cpu, and rasterization via mesa
+    # software EGL (llvmpipe) by loading ONLY the mesa EGL vendor + swrast driver -> the NVIDIA GPUs
+    # are never touched, so both stay 100% for training. Paths are the stable NixOS opengl-driver tree.
+    cpu_gl = ("__EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json "
+              "LIBGL_DRIVERS_PATH=/run/opengl-driver/lib/dri "
+              "GALLIUM_DRIVER=llvmpipe MESA_LOADER_DRIVER_OVERRIDE=llvmpipe EGL_PLATFORM=surfaceless ")
+    JOBS["render"] = {"cmd": f"source env.sh; JAX_PLATFORMS=cpu MUJOCO_GL=egl {cpu_gl}"
                              f"python render_loop.py --runs-root {a.runs_root} --interval 150",
                       "env": {}}
     if a.cpu_threads > 0:            # CPU job: high-fidelity eval + curriculum controller (pinned + niced)
