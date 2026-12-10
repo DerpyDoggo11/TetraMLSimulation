@@ -291,7 +291,7 @@ def main():
     train_cmd(a.nodes0, 0)
     train_cmd(a.nodes1, 1)
     JOBS["render"] = {"cmd": f"source env.sh; JAX_PLATFORMS=cpu MUJOCO_GL=egl "
-                             f"python render_loop.py --runs-root {a.runs_root} --interval {a.interval}",
+                             f"python render_loop.py --runs-root {a.runs_root} --interval 150",
                       "env": {}}
     if a.cpu_threads > 0:            # CPU job: high-fidelity eval + curriculum controller (pinned + niced)
         cores = f"0-{a.cpu_threads - 1}"

@@ -40,7 +40,6 @@ def main():
     a = ap.parse_args()
     import snake_rl as S
     import dashlib
-    seen = {}                                            # run dir -> last checkpoint mtime
     while True:
         try:
             subs = sorted(d for d in os.listdir(a.runs_root)
@@ -52,9 +51,6 @@ def main():
             params = os.path.join(rd, "policy_latest.params")
             if not os.path.exists(params):
                 continue
-            mtime = os.path.getmtime(params)
-            if seen.get(rd) == mtime:
-                continue
             try:
                 meta = json.load(open(os.path.join(rd, "meta.json")))
             except (OSError, ValueError):
@@ -65,10 +61,10 @@ def main():
             os.makedirs(vdir, exist_ok=True)
             rows = dashlib.read_progress(rd)
             step = rows[-1]["steps"] if rows else 0
-            vid = os.path.join(vdir, f"vid_{step:09d}.mp4")
+            ts = time.strftime("%H%M%S")                 # a fresh timestamped video every cycle
+            vid = os.path.join(vdir, f"vid_{step:09d}_{ts}.mp4")
             try:
                 S.render(params, vid, nodes, target=target, seconds=a.seconds, height=368, width=640)
-                seen[rd] = mtime
                 for old in sorted(glob.glob(os.path.join(vdir, "vid_*.mp4")))[:-a.keep]:
                     os.remove(old)
                 print(f"[{d}] rendered {vid}", flush=True)

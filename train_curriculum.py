@@ -118,16 +118,15 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     orbax_latest = os.path.join(a.out, "orbax_latest")
-    have_ckpt = os.path.isdir(orbax_latest) or latest_backup(a.out) is not None
-    resume = last_step(a.out)
     import snake_rl as S                       # imports jax/mujoco (this runs on a GPU)
     ext = body_ext(a.nodes)
-    if have_ckpt and resume > 0:               # a restart -> CONTINUE the same session (keep step count + graph)
-        total = resume
-        print(f"resuming existing session at {total:,} steps", flush=True)
-    else:                                      # genuine fresh start -> bank any old data, start a new session
-        archive_session(a.out)
-        total = 0
+    # Each restart banks the previous session (graph + video + eval) then starts a FRESH graph and
+    # stats from zero, so the dashboard shows only the current run cleanly. Weights still warm-start
+    # from the latest checkpoint below, so learned behaviour carries over -- only the display resets.
+    archive_session(a.out)
+    total = 0
+    print("fresh session: previous archived, graph/stats reset; weights warm-start if a checkpoint exists",
+          flush=True)
     stage = 0
     while total < a.budget:
         rmin, rmax = read_frontier(a.out, ext)

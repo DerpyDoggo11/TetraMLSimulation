@@ -405,15 +405,31 @@ def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=54
     policy = jax.jit(ppo_networks.make_inference_fn(nets)(params, deterministic=True))
     step = jax.jit(env.step)
     state = jax.jit(env.reset_to)(jax.random.PRNGKey(0), jp.asarray(target))
+    import time as _time
+    from PIL import Image, ImageDraw, ImageFont
+    try:
+        font = ImageFont.load_default(size=15)
+    except TypeError:
+        font = ImageFont.load_default()
+    fh = getattr(font, "size", 11)
+    stamp = _time.strftime("%Y-%m-%d %H:%M")         # when this video was taken
     r = mujoco.Renderer(env.mj, height, width)
     data, key = mujoco.MjData(env.mj), jax.random.PRNGKey(1)
     start = np.asarray(state.pipeline_state.xpos[env._nodes]).mean(0)
+    prev_dist = float(np.linalg.norm(start - target))
     frames = []
     for i in range(int(seconds / CTRL_DT)):
         key, k = jax.random.split(key)
-        state = step(state, policy(state.obs, k)[0])
+        act = policy(state.obs, k)[0]                # the policy's commanded motion = "what it's thinking"
+        state = step(state, act)
         if i % 2 == 0:                               # 25 fps
             mjx.get_data_into(data, env.mj, state.pipeline_state)
+            cen = np.asarray(data.xpos[env._nodes]).mean(0)
+            dist = float(np.linalg.norm(cen - target))
+            to = target - cen
+            bearing = float(np.degrees(np.arctan2(to[1], to[0]))) % 360
+            effort = float(np.mean(np.abs(np.asarray(act)))) * 100
+            delta, prev_dist = prev_dist - dist, dist   # delta > 0 => getting closer this frame
             views = []
             for cam in ("track", "track2"):          # two opposite angles, shown side by side
                 r.update_scene(data, cam)
@@ -422,8 +438,25 @@ def render(params_path, video, n_nodes=T.N, target=None, seconds=20.0, height=54
                                     target.astype(np.float64), np.eye(3).ravel(),
                                     np.array([0.46, 0.82, 0.55, 1.0], dtype=np.float32))
                 r.scene.ngeom += 1
+                g2 = r.scene.geoms[r.scene.ngeom]    # yellow beam robot -> goal = where it's headed
+                mujoco.mjv_initGeom(g2, mujoco.mjtGeom.mjGEOM_CAPSULE, np.zeros(3), np.zeros(3),
+                                    np.eye(3).ravel(), np.array([0.92, 0.80, 0.40, 0.85], dtype=np.float32))
+                mujoco.mjv_connector(g2, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.004,
+                                     cen.astype(np.float64), target.astype(np.float64))
+                r.scene.ngeom += 1
                 views.append(r.render())
-            frames.append(np.hstack(views))
+            im = Image.fromarray(np.hstack(views))
+            dr = ImageDraw.Draw(im)
+            trend = "closing" if delta >= 0 else "backing off"
+            lines = [stamp,
+                     f"t {i * CTRL_DT:4.1f}s   goal {dist * 100:5.1f} cm  ({trend})",
+                     f"heading {bearing:3.0f}°   thinking: effort {effort:3.0f}%"]
+            y = 5
+            for t in lines:
+                dr.text((8, y), t, fill=(229, 233, 240), font=font,
+                        stroke_width=2, stroke_fill=(20, 22, 30))
+                y += fh + 4
+            frames.append(np.asarray(im))
     # browser/phone-safe encoding: yuv420p (else <video> shows glitchy/torn frames) + faststart for range play
     imageio.mimsave(video, frames, fps=25, codec="libx264", macro_block_size=16,
                     output_params=["-pix_fmt", "yuv420p", "-movflags", "+faststart", "-g", "25"])
