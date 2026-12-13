@@ -26,7 +26,8 @@ CURRICULUM = {
     "reach_cap": 1.20,          # don't push the far edge past body_ext + this (raised: forces sustained
                                 # locomotion / "walking" to much farther goals, ~6-8 body lengths out)
     "reach_step": 0.08,         # how much the CPU controller extends the far edge on a passed stage
-    "min_closed": 0.02,         # a crawler can't "reach"; count a target as passed if it closed >= 2 cm
+    "min_closed": 0.15,         # a target counts as passed only if it closed >= 15 cm of the gap, so the
+                                # frontier only advances when the robot genuinely covers ground (not a 2 cm nudge)
     "success_frac": 0.5,        # advance the frontier once >=50% of eval targets are passed
     "eval_targets": 4,          # directions the CPU evaluates per checkpoint (kept small; CPU is slow)
     "eval_seconds": 20.0,       # high-fidelity rollout length (matches a training episode)
