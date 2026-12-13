@@ -104,7 +104,9 @@ def build_runs():
             continue
         nodes = meta.get("nodes")
         try:
-            vids = sorted((v for v in os.listdir(os.path.join(rd, "videos")) if v.endswith(".mp4")), reverse=True)
+            vdir = os.path.join(rd, "videos")      # newest FIRST by mtime (name-sort breaks after a session reset)
+            vids = sorted((v for v in os.listdir(vdir) if v.endswith(".mp4")),
+                          key=lambda v: os.path.getmtime(os.path.join(vdir, v)), reverse=True)
         except OSError:
             vids = []
         job = meta.get("job") or (f"train{nodes}" if nodes is not None else None)

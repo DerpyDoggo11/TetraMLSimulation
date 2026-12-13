@@ -65,7 +65,9 @@ def main():
             vid = os.path.join(vdir, f"vid_{step:09d}_{ts}.mp4")
             try:
                 S.render(params, vid, nodes, target=target, seconds=a.seconds, height=368, width=640)
-                for old in sorted(glob.glob(os.path.join(vdir, "vid_*.mp4")))[:-a.keep]:
+                # prune oldest BY MTIME (not name): after a session reset the step number restarts low,
+                # so name-sorting would wrongly keep the stale pre-reset videos and delete the new ones
+                for old in sorted(glob.glob(os.path.join(vdir, "vid_*.mp4")), key=os.path.getmtime)[:-a.keep]:
                     os.remove(old)
                 print(f"[{d}] rendered {vid}", flush=True)
             except Exception as e:
