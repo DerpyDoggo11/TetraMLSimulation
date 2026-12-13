@@ -34,7 +34,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-root", default="runs")
     ap.add_argument("--interval", type=float, default=300.0)
-    ap.add_argument("--seconds", type=float, default=8.0)
+    ap.add_argument("--seconds", type=float, default=16.0)   # longer demo: show it travel toward the goal
     ap.add_argument("--keep", type=int, default=6)
     ap.add_argument("--once", action="store_true")
     a = ap.parse_args()

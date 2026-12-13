@@ -70,7 +70,7 @@ def _jax_compat():
 _jax_compat()
 
 CTRL_DT = 0.02            # policy runs at 50 Hz
-EPISODE_LEN = 1000        # 20 s episodes
+EPISODE_LEN = 2000        # 40 s episodes -> time to actually travel to a far objective
 SPEED_W = 100.0           # reward per (m/s) of centroid speed toward the target -> the MAIN signal
 # NOTE: per-step penalties accumulate over the 1000-step episode while the progress reward telescopes,
 # so these are deliberately TINY — otherwise the policy just freezes to avoid them (observed at 25M steps).
