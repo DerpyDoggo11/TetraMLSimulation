@@ -17,3 +17,4 @@ brax==0.12.1
 numpy<2.2
 scipy>=1.11
 imageio[ffmpeg]>=2.34
+matplotlib>=3.7           # morphology_search.py cost/capability plot
