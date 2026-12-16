@@ -1,11 +1,23 @@
 """PPO + task hyperparameters in one plain module (no jax/mujoco import) so both the trainer and the
 dashboard can read them. Single source of truth for snake_rl.train()."""
+import os
+
+
+def _envi(name, default):
+    """Optional env-var override (used on bigger GPUs, e.g. vast.ai, to scale up without editing code)."""
+    try:
+        return int(os.environ[name])
+    except (KeyError, ValueError):
+        return default
+
 
 PPO = {
     "algo": "Brax PPO",
-    "num_envs": 256,            # parallel robots (per run / per GPU)
-    "batch_size": 256,
-    "num_minibatches": 32,
+    # Scale knobs: 256 fits a 4 GB Pascal card. On a big GPU set TETRA_ENVS / TETRA_BATCH higher
+    # (e.g. TETRA_ENVS=2048 TETRA_BATCH=2048) for far better PPO — vast/run.sh does this.
+    "num_envs": _envi("TETRA_ENVS", 256),     # parallel robots (per run / per GPU)
+    "batch_size": _envi("TETRA_BATCH", 256),
+    "num_minibatches": _envi("TETRA_MINIBATCHES", 32),
     "num_updates_per_batch": 4,
     "unroll_length": 20,
     "discounting": 0.997,       # far-sighted: 0.98 gave a ~1 s horizon (myopic wiggling); 0.997 ~= 7 s so the

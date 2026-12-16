@@ -78,6 +78,12 @@ ACTION_W = 0.02           # effort penalty (per-step mean(action^2), NOT scaled 
 REACH_TOL = 0.03          # within 3 cm of the target counts as "reached"
 REACH_BONUS = 2.0         # per-step bonus while within REACH_TOL
 COLLISION_W = 1.5         # self-intersection penalty; kept small enough not to out-weigh moving
+# Gait smoothness: these shape HOW it moves (clean rhythmic stepping, like a caterpillar/slinky) rather
+# than the jittery thrash you get from only rewarding speed. JERK penalizes jerky control (big changes
+# between consecutive actions -> smooth motor commands); BOB penalizes vertical bouncing of the body
+# (-> a low, ground-hugging travelling wave instead of flailing). Kept modest so it never out-weighs moving.
+JERK_W = 0.15             # penalty on mean((action - prev_action)^2) -> smooth, continuous actuation
+BOB_W = 4.0               # penalty on |vertical centroid speed| -> stops bouncing, encourages a gliding gait
 R_STRUT = 0.006           # strut capsule radius (~half MOTOR width) used as a self-collision hitbox
 # target distance from the start centroid is sized per robot in SnakeCrawl.__init__ (body_ext + 0.04..0.24),
 # so the goal always sits OUTSIDE the body for any node count (9, 12, ...)
@@ -199,7 +205,8 @@ class SnakeCrawl(Env):
         zero = jp.zeros(())
         return State(pipeline_state=d, obs=self._obs(d, self._ctrl0, target), reward=zero, done=zero,
                      metrics={"speed": zero, "progress": zero, "collision": zero},
-                     info={"target": target, "ctrl": self._ctrl0, "rng": rng})
+                     info={"target": target, "ctrl": self._ctrl0, "rng": rng,
+                           "prev_action": jp.zeros(self.action_size)})  # for the jerk (smoothness) penalty
 
     def reset(self, rng):
         rng, key = jax.random.split(rng)
@@ -219,9 +226,12 @@ class SnakeCrawl(Env):
         v_toward = (dist0 - dist1) / CTRL_DT                   # centroid speed toward the target
         collision = self._collision(d.xpos[self._nodes])
         reached = (dist1 < REACH_TOL).astype(jp.float32)
+        jerk = jp.mean((action - state.info["prev_action"]) ** 2)   # smoothness: punish jittery commands
+        bob = jp.abs(c1[2] - c0[2]) / CTRL_DT                       # vertical bounce of the body centroid
         bad = jp.isnan(d.qpos).any() | (c1[2] > 0.5)          # blown-up physics -> end episode
         reward = jp.where(bad, 0.0,
                           SPEED_W * v_toward - ACTION_W * jp.mean(action**2)
+                          - JERK_W * jerk - BOB_W * bob
                           - COLLISION_W * collision + REACH_BONUS * reached)
         progress = jp.where(bad, 0.0, dist0 - dist1)           # metres closed this step; brax sums per episode
         done = bad.astype(jp.float32)                          # only physics blow-up ends the episode;
@@ -229,7 +239,7 @@ class SnakeCrawl(Env):
                              done=done,                        # penalised, not terminated, so it can still learn to crawl
                              metrics={**state.metrics, "speed": jp.where(bad, 0.0, v_toward),
                                       "progress": progress, "collision": collision},
-                             info={**state.info, "ctrl": ctrl})
+                             info={**state.info, "ctrl": ctrl, "prev_action": action})
 
 
 def domain_randomize(sys, rng):
