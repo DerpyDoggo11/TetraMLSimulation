@@ -189,10 +189,13 @@ def f(v):
     return " ".join(f"{x:.6g}" for x in np.ravel(v))
 
 
-def build_xml(P, rl=False):
+def build_xml(P, rl=False, strokes=None):
     """Each actuator = motor/gearbox/screw body on a ball joint at node i + nut-tube body on a slide
     joint, whose tip is pinned to node j by a `connect` equality (spherical joint). Nodes are free bodies.
-    rl=True: MJX-friendly training model - no mug/table, only node spheres collide, cheaper solver."""
+    rl=True: MJX-friendly training model - no mug/table, only node spheres collide, cheaper solver.
+    strokes: optional per-edge stroke array (metres); lets back actuators be longer than front ones so
+    the robot can rear up onto a desk. Retracted length L_MIN is unchanged (same tube); only the far
+    travel differs (= a longer lead screw). Defaults to the uniform global STROKE for every actuator."""
     mot, gb = 0.015, 0.0125
     hx, hy = MOTOR[0] / 2, MOTOR[1] / 2
     rob = 'contype="2" conaffinity="0" condim="3" friction="1 0.01 0.001"'
@@ -201,8 +204,9 @@ def build_xml(P, rl=False):
     zb, zt = HANDLE_Z[0] - MUG_H / 2, HANDLE_Z[1] - MUG_H / 2
     ho = MUG_R + HANDLE_OUT
     edges = chain_edges(len(P))                   # any node count: 3n-6 actuators
+    sk = np.full(len(edges), STROKE) if strokes is None else np.asarray(strokes, float)
     nodes, eqs = [], []
-    acts = [f'<position name="a{k}" joint="s{k}" kp="{KP}" kv="{KV}" ctrlrange="0 {STROKE}" forcerange="{-F_MAX} {F_MAX}"/>'
+    acts = [f'<position name="a{k}" joint="s{k}" kp="{KP}" kv="{KV}" ctrlrange="0 {sk[k]:.6g}" forcerange="{-F_MAX} {F_MAX}"/>'
             for k in range(len(edges))]   # actuator index == edges index
     for n in range(len(P)):
         bodies = []
@@ -219,7 +223,7 @@ def build_xml(P, rl=False):
         <geom type="box" pos="0 0 {CLEVIS + mot + gb / 2}" size="{hx} {hy} {gb / 2}" rgba="0.6 0.65 0.73 1" mass="0.003" {link}/>
         <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + SCREW_LEN}" size="{SCREW_R}" rgba="0.72 0.75 0.8 1" mass="0.001" {link}/>
         <body name="r{k}" pos="0 0 {s0:.6g}">
-          <joint name="s{k}" type="slide" axis="0 0 1" ref="{s0:.6g}" range="0 {STROKE}" damping="5" armature="0.05"/>
+          <joint name="s{k}" type="slide" axis="0 0 1" ref="{s0:.6g}" range="0 {sk[k]:.6g}" damping="5" armature="0.05"/>
           <geom type="cylinder" fromto="0 0 {SCREW_START} 0 0 {SCREW_START + TUBE_LEN}" size="{TUBE_R}" rgba="0.51 0.63 0.76 1" mass="0.003" {link}/>
           <geom type="cylinder" fromto="0 0 {SCREW_START + TUBE_LEN} 0 0 {L_MIN}" size="0.0025" rgba="0.3 0.34 0.42 1" mass="0.0005" contype="0" conaffinity="0"/>
         </body>
