@@ -1,0 +1,122 @@
+[
+  {
+    "n_nodes": 8,
+    "scale": 1.0,
+    "actuators": 18,
+    "phys_reach_cm": 18.4,
+    "kinematic_cm": 112.0,
+    "efficiency": 0.164,
+    "cm_per_actuator": 1.02,
+    "segment_cm": 16.0,
+    "cost_usd": 120.0,
+    "cm_per_usd": 0.153
+  },
+  {
+    "n_nodes": 10,
+    "scale": 1.0,
+    "actuators": 24,
+    "phys_reach_cm": 19.1,
+    "kinematic_cm": 144.0,
+    "efficiency": 0.133,
+    "cm_per_actuator": 0.8,
+    "segment_cm": 16.0,
+    "cost_usd": 159.0,
+    "cm_per_usd": 0.12
+  },
+  {
+    "n_nodes": 12,
+    "scale": 1.0,
+    "actuators": 30,
+    "phys_reach_cm": 22.8,
+    "kinematic_cm": 176.0,
+    "efficiency": 0.129,
+    "cm_per_actuator": 0.76,
+    "segment_cm": 16.0,
+    "cost_usd": 198.0,
+    "cm_per_usd": 0.115
+  },
+  {
+    "n_nodes": 16,
+    "scale": 1.0,
+    "actuators": 42,
+    "phys_reach_cm": 25.4,
+    "kinematic_cm": 240.0,
+    "efficiency": 0.106,
+    "cm_per_actuator": 0.6,
+    "segment_cm": 16.0,
+    "cost_usd": 276.0,
+    "cm_per_usd": 0.092
+  },
+  {
+    "n_nodes": 20,
+    "scale": 1.0,
+    "actuators": 54,
+    "phys_reach_cm": 32.5,
+    "kinematic_cm": 304.0,
+    "efficiency": 0.107,
+    "cm_per_actuator": 0.6,
+    "segment_cm": 16.0,
+    "cost_usd": 354.0,
+    "cm_per_usd": 0.092
+  },
+  {
+    "n_nodes": 8,
+    "scale": 2.0,
+    "actuators": 18,
+    "phys_reach_cm": 55.2,
+    "kinematic_cm": 224.0,
+    "efficiency": 0.246,
+    "cm_per_actuator": 3.07,
+    "segment_cm": 32.0,
+    "cost_usd": 240.0,
+    "cm_per_usd": 0.23
+  },
+  {
+    "n_nodes": 10,
+    "scale": 2.0,
+    "actuators": 24,
+    "phys_reach_cm": 51.0,
+    "kinematic_cm": 288.0,
+    "efficiency": 0.177,
+    "cm_per_actuator": 2.13,
+    "segment_cm": 32.0,
+    "cost_usd": 318.0,
+    "cm_per_usd": 0.16
+  },
+  {
+    "n_nodes": 12,
+    "scale": 2.0,
+    "actuators": 30,
+    "phys_reach_cm": 46.1,
+    "kinematic_cm": 352.0,
+    "efficiency": 0.131,
+    "cm_per_actuator": 1.54,
+    "segment_cm": 32.0,
+    "cost_usd": 396.0,
+    "cm_per_usd": 0.116
+  },
+  {
+    "n_nodes": 16,
+    "scale": 2.0,
+    "actuators": 42,
+    "phys_reach_cm": 47.4,
+    "kinematic_cm": 480.0,
+    "efficiency": 0.099,
+    "cm_per_actuator": 1.13,
+    "segment_cm": 32.0,
+    "cost_usd": 552.0,
+    "cm_per_usd": 0.086
+  },
+  {
+    "n_nodes": 20,
+    "scale": 2.0,
+    "actuators": 54,
+    "phys_reach_cm": 71.6,
+    "kinematic_cm": 608.0,
+    "efficiency": 0.118,
+    "cm_per_actuator": 1.33,
+    "segment_cm": 32.0,
+    "cost_usd": 708.0,
+    "cm_per_usd": 0.101
+  }
+]
