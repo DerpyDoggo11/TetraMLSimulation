@@ -1,0 +1,75 @@
+{
+  "room": [
+    2.49,
+    1.98,
+    1.2
+  ],
+  "objects": [
+    {
+      "id": 0,
+      "class": "ball",
+      "pos": [
+        0.308,
+        0.182,
+        0.037
+      ],
+      "on_desk": false,
+      "size_m": 0.027
+    },
+    {
+      "id": 1,
+      "class": "cup",
+      "pos": [
+        -0.232,
+        -0.576,
+        0.053
+      ],
+      "on_desk": false,
+      "size_m": 0.043
+    },
+    {
+      "id": 2,
+      "class": "can",
+      "pos": [
+        -0.54,
+        0.206,
+        0.469
+      ],
+      "on_desk": true,
+      "size_m": 0.053
+    },
+    {
+      "id": 3,
+      "class": "book",
+      "pos": [
+        -0.87,
+        0.525,
+        0.046
+      ],
+      "on_desk": false,
+      "size_m": 0.036
+    },
+    {
+      "id": 4,
+      "class": "can",
+      "pos": [
+        0.62,
+        -0.425,
+        0.044
+      ],
+      "on_desk": false,
+      "size_m": 0.034
+    },
+    {
+      "id": 5,
+      "class": "box",
+      "pos": [
+        -0.454,
+        0.135,
+        0.463
+      ],
+      "on_desk": true,
+      "size_m": 0.047
+    }
+  ]
+}
