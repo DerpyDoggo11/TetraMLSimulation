@@ -39,7 +39,7 @@ public URL. No reboot needed.) Training **auto-starts on boot** from here on.
 
 ## 1. Use it — just open the URL
 
-Open **`https://nixos.<your-tailnet>.ts.net`** on your phone or laptop and enter the password
+Open **`https://nixos.<your-tailnet>.ts.net`** on your phone or laptop, pick **Tetra ML** and enter the password
 (username ignored). You get:
 - **Machine panel:** both GPUs (util / VRAM / temp / power), CPU %/model/load, RAM, uptime.
 - **Per-run cards:** robot details (nodes, actuators, sections, stroke, node gap, screw speed, DOF,
@@ -48,6 +48,9 @@ Open **`https://nixos.<your-tailnet>.ts.net`** on your phone or laptop and enter
 - **Buttons:** Start / Stop / Restart — for all jobs (header) or per run (each card). Fully remote.
 
 The two trainings auto-start on boot; use the buttons to stop/restart or start a fresh run anytime.
+
+The same address also hosts the Create: Astral modpack panel at `/astral/` (own password, own process,
+repo `create-astral-server`); `server.py` only proxies it to `127.0.0.1:8788`.
 
 ## 2. Terminal management (optional)
 ```bash

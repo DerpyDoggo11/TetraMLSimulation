@@ -9,6 +9,7 @@ training + machine telemetry. Meant to run as a systemd service behind Tailscale
 """
 import argparse
 import base64
+import http.client
 import json
 import os
 import signal
@@ -148,6 +149,16 @@ def progress_json():
 
 
 # ---- http --------------------------------------------------------------------
+# URL layout (one Funnel, separate logins):
+#   /          public chooser page, no data
+#   /tetra/    this dashboard, gated by DASH_PASSWORD
+#   /astral/   proxied to the Create: Astral panel, which has its own process and password. The Tetra
+#              login is neither checked nor forwarded there, and the Astral login opens nothing here.
+ASTRAL_PORT = 8788
+HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailer",
+       "transfer-encoding", "upgrade"}
+
+
 def _authed(h):
     pw = os.environ.get("DASH_PASSWORD")
     if not pw:
@@ -182,23 +193,82 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(msg)
         self.close_connection = True
 
+    def _astral(self):
+        """Stream a request to the Astral panel and its reply back (world uploads can be gigabytes)."""
+        self.close_connection = True
+        if self.headers.get("Transfer-Encoding"):
+            return self._send(411, b"length required")
+        conn = http.client.HTTPConnection("127.0.0.1", ASTRAL_PORT, timeout=300)
+        try:
+            conn.putrequest(self.command, self.path, skip_host=True, skip_accept_encoding=True)
+            for k, v in self.headers.items():
+                if k.lower() not in HOP and k.lower() not in ("authorization", "expect"):
+                    conn.putheader(k, v)
+            conn.putheader("Connection", "close")
+            conn.endheaders()
+            left = int(self.headers.get("Content-Length") or 0)
+            try:
+                while left > 0:
+                    chunk = self.rfile.read(min(left, 1 << 20))
+                    if not chunk:
+                        return
+                    conn.send(chunk)
+                    left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass                                  # panel refused early; pass its answer on
+            r = conn.getresponse()
+            body = r.read()
+        except (OSError, http.client.HTTPException):
+            return self._send(502, b"The modpack panel is not running.")
+        finally:
+            conn.close()
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            if k.lower() not in HOP and k.lower() not in ("server", "date", "content-length"):
+                self.send_header(k, v)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _is_astral(self):
+        path = self.path.split("?", 1)[0]
+        return path == "/astral" or path.startswith("/astral/")
+
+    def do_PUT(self):
+        if self._is_astral():
+            return self._astral()
+        self.close_connection = True
+        return self._send(404, b"not found")
+
     def do_POST(self):
+        if self._is_astral():
+            return self._astral()
         if not _authed(self):
             return self._auth_fail()
         n = int(self.headers.get("Content-Length", 0) or 0)
         if n:
             self.rfile.read(n)
         path, _, qs = self.path.partition("?")
-        if path != "/control":
+        if path != "/tetra/control":
             return self._send(404, b"not found")
         q = urllib.parse.parse_qs(qs)
         jobs = control(q.get("action", [""])[0], q.get("target", ["all"])[0])
         self._send(200, json.dumps({"ok": True, "jobs": jobs}).encode(), "application/json")
 
     def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path in ("/tetra", "/astral"):             # relative asset URLs need the trailing slash
+            return self._send(302, extra={"Location": path + "/"})
+        if self._is_astral():
+            return self._astral()
+        if path == "/":
+            return self._file(os.path.join(CFG["web"], "home.html"))
         if not _authed(self):
             return self._auth_fail()
-        path = self.path.split("?", 1)[0]
+        if not path.startswith("/tetra/"):
+            return self._send(404, b"not found")
+        path = path[len("/tetra"):]
         if path in ("/", "/index.html"):
             return self._file(os.path.join(CFG["web"], "index.html"))
         if path in ("/app.js", "/style.css"):
