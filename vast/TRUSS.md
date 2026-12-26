@@ -8,45 +8,47 @@ Question this run answers: **does a 4-arm truss beat a snake built from the same
 | `truss_net.py` | graph policy; same weights fit any robot |
 | `truss_train.py` | PPO, resume, per-robot difficulty curriculum, `--check`, `--bench` |
 | `truss_eval.py` | re-test in calibrated full-body physics, compare two robots, video |
+| `geometry_search.py` | compares shapes and actuator strokes without training, on a laptop CPU |
 | `vast/truss.sh` | runs all of it |
-| `vast/save.sh` | commits `runs/<TAG>-*` and pushes it; `truss.sh` calls it when it ends, also after a crash |
+| `vast/save.sh` | pushes `runs/<TAG>-*` to its own branch; `truss.sh` calls it when it ends, also after a crash |
 
 ## Run
 1. Rent 1 GPU with >= 24 GB: RTX 4090 / 3090 / A5000. **Not RTX 50-series**: pinned JAX 0.4.38 predates it.
    Pick >= 16 CPU cores (final test runs on CPU). Image `nvidia/cuda:12.4.1-runtime-ubuntu22.04`, disk 30 GB.
-2. On the box, get the code (private repo: use `rsync` from home instead, excluding `.venv .git runs kaggle`):
-   ```bash
-   git clone https://github.com/DerpyDoggo11/TetraMLSimulation ~/tetra
+2. Once, on your PC (PowerShell): make a key that can only touch this repo. Press Enter twice for no passphrase.
+   ```powershell
+   ssh-keygen -t ed25519 -f "$HOME\.ssh\tetra_deploy"
+   Get-Content "$HOME\.ssh\tetra_deploy.pub"
    ```
-3. Let the box push results (optional, results become as public as the repo):
-   ```bash
-   ssh-keygen -t ed25519 -f /root/.ssh/github -N "" && cat /root/.ssh/github.pub
-   cd ~/tetra
-   git remote set-url origin git@github.com:DerpyDoggo11/TetraMLSimulation.git
-   git config core.sshCommand "ssh -i /root/.ssh/github -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+   Paste the printed line at GitHub > repo Settings > Deploy keys > Add deploy key, tick **Allow write access**.
+3. For each new box, on your PC: send it the key (port and IP from the instance page).
+   ```powershell
+   scp -P <port> "$HOME\.ssh\tetra_deploy" root@<ip>:/root/.ssh/tetra_deploy
    ```
-   Paste the printed key at GitHub > repo Settings > Deploy keys, with write access. Delete it there after the run.
-4. Set up and run:
+4. On the box:
    ```bash
-   cd ~/tetra && bash vast/setup.sh
+   git clone https://github.com/DerpyDoggo11/TetraMLSimulation ~/tetra && cd ~/tetra
+   bash vast/save.sh --check        # must print "GitHub push OK"
+   bash vast/setup.sh
    tmux new -s truss
-   HOURS=1 TASKS=crawl TAG=crawl bash vast/truss.sh    # cheap first look
-   bash vast/truss.sh                                  # full run, at most 6 h training per robot
+   ROBOTS="star-4x1 star-4x2 snake-12" HOURS=3 STEPS=100000000 TAG=shapes bash vast/truss.sh
    ```
-   Benchmark prints real steps/s and hours before training starts. Cost = hours x price shown on the listing.
-5. Without step 3 bring results home by hand. Then check that the files arrived and **destroy** the instance:
-   ```bash
-   rsync -az -e "ssh -p <port>" root@<host>:~/tetra/runs/ runs/
-   ```
+   `HOURS` is per robot; one GPU trains them one after the other. Cost = hours x price shown on the listing.
+5. It ends with a link. Open it, press **Create pull request**, check the files, then **destroy** the instance.
+   No link or `PUSH FAILED`: fetch by hand with `scp -r -P <port> root@<ip>:/root/tetra/runs .` first.
+
+The host of a rented box can read the key. It opens only this repo, but it can write to every branch, so protect `main`
+(Settings > Rules) or delete the key on GitHub when you stop renting.
 
 Knobs: `HOURS` `STEPS` `TASKS` `ROBOTS` `ENVS` `EPISODES` `TAG`. Two GPUs train both robots at once.
 
 ## Read the result
 `runs/<TAG>-report.txt`. Trust the **full model** column.
-- `progress.csv` averages over floors with 0.5 to 1.4 times normal friction. **slippery** (0.6 times) far above
-  **training model** (normal friction) = the policy moves by sliding and gets stuck on a floor with grip.
+- Floors vary, so every score is an average over friction 0.3 (wet, dusty) to 1.2 (rubber on clean floor): `GRIP` in
+  `truss_sim.py`. The slippery / medium / grippy columns split the full model score; each has a third of the episodes.
 - Star clearly wins push/carry -> keep the truss, then grow it:
-  `python truss_train.py --robot star-4x2-team2 --init runs/truss-star-4x2/policy_latest.params --out runs/team`
+  `python truss_train.py --robot star-4x2-team2 --init runs/<TAG>-star-4x2/policy_latest.params --out runs/team`
+- Policies trained before 2026-12-26 learned on feet that slid and creeped (contact bug): retrain, do not compare.
 - Star wins nothing -> drop the branched truss.
 - Training model high, full model low -> policy exploits simplified physics; do not build.
 - Crawl still ~0% after 6 h -> stop and fix reward before spending more.

@@ -19,6 +19,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.90")
 import jax
 import jax.numpy as jp
 import numpy as np
+from mujoco import mjx
 from brax.io import model as brax_model
 from brax.training.agents.ppo import train as ppo
 
@@ -150,6 +151,17 @@ def check():
         assert env.over.struts(P, np).max() == 0, "rest pose self-intersects"
         print(f"{spec}: {r.n} nodes, {len(r.edges)} independent actuators, stands on nodes "
               f"{np.flatnonzero(P[:, 2] < T_FOOT).tolist()}, height {100 * P[:, 2].max():.0f} cm")
+    # feet must hold on a slope below the friction angle and slide above it
+    def slide(mu, deg):
+        g = 9.81 * jp.array([jp.sin(jp.radians(deg)), 0, -jp.cos(jp.radians(deg))])
+        s = env.sys.replace(geom_friction=env.sys.geom_friction.at[:, 0].multiply(mu / 1.2), opt=env.sys.opt.replace(gravity=g))
+        d = env.reset_at(jax.random.PRNGKey(0), 0.0).pipeline_state
+        e = jax.lax.fori_loop(0, int(1 / S.PHYS_DT), lambda _, x: mjx.step(s, x), d)
+        return 100 * (env.unpack(e)[0] - env.unpack(d)[0])[:, 0].mean()
+    sink = 1000 * (T_RADIUS - env.P_rest[:, 2].min())
+    cm = jax.jit(jax.vmap(slide))(jp.array([1.2, 0.3, 0.3]), jp.array([20.0, 10.0, 25.0]))
+    print(f"slope: moved {cm[0]:.1f} cm and {cm[1]:.1f} cm where feet must hold, {cm[2]:.0f} cm where they must slide; feet sink {sink:.1f} mm")
+    assert cm[0] < 1 and cm[1] < 1 and cm[2] > 20 and sink < 1, "foot contact is wrong"
     # docking: hang the cube on a raised tip, hold 2 s, then release
     r = S.make_robot("star-4x2")
     env = S.TrussEnv(r, ("carry",))
@@ -183,7 +195,7 @@ def check():
     print("CHECK OK")
 
 
-T_FOOT = 0.0095
+T_FOOT, T_RADIUS = 0.0095, S.T.NODE_R
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

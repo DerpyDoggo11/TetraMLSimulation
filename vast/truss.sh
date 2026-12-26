@@ -11,12 +11,13 @@ HOURS="${HOURS:-6}"            # max training hours PER ROBOT (hard cost cap, ch
 STEPS="${STEPS:-60000000}"     # control steps per robot
 TASKS="${TASKS:-crawl,push,carry}"
 ROBOTS="${ROBOTS:-star-4x2 snake-12}"
-EPISODES="${EPISODES:-48}"     # full-physics test episodes per task per robot
+EPISODES="${EPISODES:-48}"     # full-physics test episodes per task per robot (a third each on slippery, medium, grippy floors)
 TAG="${TAG:-truss}"
 mkdir -p runs
+bash vast/save.sh --check || echo "WARNING: cannot push to GitHub, results will stay on this box. See TRUSS.md step 1"
 trap 'TAG="$TAG" bash vast/save.sh || echo "PUSH FAILED: results are only on this box"' EXIT
 
-[ -f runs/.truss_check_ok ] || { python truss_train.py --check && touch runs/.truss_check_ok; }
+[ -f runs/.truss_check_ok ] || { python truss_eval.py --check && python truss_train.py --check && touch runs/.truss_check_ok; }
 
 if [ -z "${ENVS:-}" ]; then
   python truss_train.py --bench --steps "$STEPS" | tee runs/truss_bench.log

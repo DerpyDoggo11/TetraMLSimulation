@@ -28,12 +28,14 @@ from mujoco import mjx
 import tetrasnake as T
 
 TASKS = ("crawl", "push", "carry")
-PHYS_DT, CTRL_DT = 0.004, 0.1      # struts move 1 mm per control step at 10 mm/s
+PHYS_DT = 0.002                     # 0.004 made planted feet creep downhill, truss_train.py --check tests it
+CTRL_DT = 0.1                       # struts move 1 mm per control step at 10 mm/s
 EP_SECONDS = 40.0
 EP_LEN = int(round(EP_SECONDS / CTRL_DT))
 KP, KV = 10000.0, 100.0            # 5 N -> 0.5 mm servo error. Stiffer + F_MAX clamp blows up at this timestep
 OBJ_HALF, OBJ_MASS = 0.025, 0.08   # 5 cm cube
 DOCK_K, DOCK_C, DOCK_N, DOCK_GAP = 800.0, 4.0, 4.0, 0.003
+GRIP = (0.25, 1.0)                 # floors vary: friction x this = foot on floor 0.3 (wet, dusty) to 1.2 (rubber on clean floor)
 TOL = 0.03                         # success = subject within 3 cm of goal at the END of the episode
 R_STRUT = 0.006
 FN, FE = 24, 6                     # features per node (3+3+1+3+3+3+3+1+1+3) / per strut (1+1+3+1)
@@ -135,7 +137,8 @@ def reduced_xml(robot, P):
     act = "".join(f'<position name="a{k}" tendon="t{k}" kp="{KP}" kv="{KV}" ctrlrange="{T.L_MIN} {T.L_MAX}" '
                   f'forcerange="{-T.F_MAX} {T.F_MAX}"/>' for k in range(len(robot.edges)))
     return f'''<mujoco model="truss">
-  <option timestep="{PHYS_DT}" integrator="implicitfast" jacobian="dense" solver="Newton" iterations="4" ls_iterations="8"/>
+  <option timestep="{PHYS_DT}" integrator="implicitfast" jacobian="dense" solver="Newton" iterations="6" ls_iterations="10" cone="elliptic" impratio="10"/>
+  <default><geom solref="0.01 1"/></default>
   <worldbody><geom name="floor" type="plane" size="5 5 .1" contype="1" conaffinity="3" friction="1 0.01 0.001"/>{nodes}
     <body name="obj" pos="2 2 {OBJ_HALF}"><freejoint/>
       <geom name="obj" type="box" size="{OBJ_HALF} {OBJ_HALF} {OBJ_HALF}" mass="{OBJ_MASS}" contype="1" conaffinity="3" condim="3" friction="0.7 0.01 0.001"/></body>
@@ -416,7 +419,7 @@ def randomize(sys, rng):
     @jax.vmap
     def draw(k):
         u = jax.random.uniform(k, (3,))
-        return 0.5 + 0.9 * u[0], 0.5 + 1.0 * u[1], 0.6 + 0.8 * u[2]
+        return GRIP[0] + (GRIP[1] - GRIP[0]) * u[0], 0.5 + 1.0 * u[1], 0.6 + 0.8 * u[2]
 
     fr, om, ks = draw(rng)
     n, obj = rng.shape[0], sys.nbody - 1
