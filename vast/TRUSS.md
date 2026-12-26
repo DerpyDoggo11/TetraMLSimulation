@@ -9,6 +9,7 @@ Question this run answers: **does a 4-arm truss beat a snake built from the same
 | `truss_train.py` | PPO, resume, per-robot difficulty curriculum, `--check`, `--bench` |
 | `truss_eval.py` | re-test in calibrated full-body physics, compare two robots, video |
 | `vast/truss.sh` | runs all of it |
+| `vast/save.sh` | commits `runs/<TAG>-*` and pushes it; `truss.sh` calls it when it ends, also after a crash |
 
 ## Run
 1. Rent 1 GPU with >= 24 GB: RTX 4090 / 3090 / A5000. **Not RTX 50-series**: pinned JAX 0.4.38 predates it.
@@ -17,7 +18,15 @@ Question this run answers: **does a 4-arm truss beat a snake built from the same
    ```bash
    git clone https://github.com/DerpyDoggo11/TetraMLSimulation ~/tetra
    ```
-3. Set up and run:
+3. Let the box push results (optional, results become as public as the repo):
+   ```bash
+   ssh-keygen -t ed25519 -f /root/.ssh/github -N "" && cat /root/.ssh/github.pub
+   cd ~/tetra
+   git remote set-url origin git@github.com:DerpyDoggo11/TetraMLSimulation.git
+   git config core.sshCommand "ssh -i /root/.ssh/github -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+   ```
+   Paste the printed key at GitHub > repo Settings > Deploy keys, with write access. Delete it there after the run.
+4. Set up and run:
    ```bash
    cd ~/tetra && bash vast/setup.sh
    tmux new -s truss
@@ -25,7 +34,7 @@ Question this run answers: **does a 4-arm truss beat a snake built from the same
    bash vast/truss.sh                                  # full run, at most 6 h training per robot
    ```
    Benchmark prints real steps/s and hours before training starts. Cost = hours x price shown on the listing.
-4. Bring results home, then **destroy** the instance:
+5. Without step 3 bring results home by hand. Then check that the files arrived and **destroy** the instance:
    ```bash
    rsync -az -e "ssh -p <port>" root@<host>:~/tetra/runs/ runs/
    ```
@@ -33,7 +42,9 @@ Question this run answers: **does a 4-arm truss beat a snake built from the same
 Knobs: `HOURS` `STEPS` `TASKS` `ROBOTS` `ENVS` `EPISODES` `TAG`. Two GPUs train both robots at once.
 
 ## Read the result
-`runs/truss-report.txt`. Trust the **full model** column.
+`runs/<TAG>-report.txt`. Trust the **full model** column.
+- `progress.csv` averages over floors with 0.5 to 1.4 times normal friction. **slippery** (0.6 times) far above
+  **training model** (normal friction) = the policy moves by sliding and gets stuck on a floor with grip.
 - Star clearly wins push/carry -> keep the truss, then grow it:
   `python truss_train.py --robot star-4x2-team2 --init runs/truss-star-4x2/policy_latest.params --out runs/team`
 - Star wins nothing -> drop the branched truss.

@@ -14,6 +14,7 @@ ROBOTS="${ROBOTS:-star-4x2 snake-12}"
 EPISODES="${EPISODES:-48}"     # full-physics test episodes per task per robot
 TAG="${TAG:-truss}"
 mkdir -p runs
+trap 'TAG="$TAG" bash vast/save.sh || echo "PUSH FAILED: results are only on this box"' EXIT
 
 [ -f runs/.truss_check_ok ] || { python truss_train.py --check && touch runs/.truss_check_ok; }
 

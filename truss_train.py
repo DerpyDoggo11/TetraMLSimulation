@@ -30,6 +30,9 @@ class TimeUp(Exception):
     pass
 
 
+MAX_BATCH = 512       # learning-step memory grows with this: 2048 needed 51 GB, 512 about a quarter; a 4090 has 24 GB
+
+
 def save_json(path, obj):
     with open(path + ".tmp", "w") as fh:
         json.dump(obj, fh, indent=2)
@@ -59,9 +62,10 @@ def train(robot, tasks, steps, envs, out, init=None, max_hours=None, evals=30, e
     if new:
         w.writerow(["steps", "minutes", "reward", *(f"{m}_{t}" for t in S.TASKS for m in ("success", "miss_cm")),
                     "overlap_mm", "blowup"])
-    t0 = time.time()
+    t0, late = time.time(), False
 
     def progress(n, m):
+        nonlocal late
         g = lambda k: float(m.get(f"eval/episode_{k}", np.nan))
         cells, txt = [], []
         for t in S.TASKS:
@@ -74,15 +78,16 @@ def train(robot, tasks, steps, envs, out, init=None, max_hours=None, evals=30, e
         log.flush()
         print(f"{base + n:>12,d} steps {mins:6.1f} min  reward {g('reward'):7.2f}  {'  '.join(txt)}  "
               f"overlap {1000 * g('overlap'):.1f} mm  blowup {g('blowup'):.1%}", flush=True)
-        if max_hours and mins > 60 * max_hours:
-            raise TimeUp
+        late = bool(max_hours) and mins > 60 * max_hours
 
     def save(step, make_policy, params):                 # (normalizer, PPONetworkParams)
         brax_model.save_params(latest + ".tmp", params)
         os.replace(latest + ".tmp", latest)
+        if late:                                         # brax calls progress first: stop only once this policy is saved
+            raise TimeUp
 
     make = N.factory(r, warm=brax_model.load_params(init) if init else None)
-    batch = batch or max(envs // 2, 1)
+    batch = batch or min(max(envs // 2, 1), MAX_BATCH)
     assert batch * minibatches % envs == 0, "envs must divide batch * minibatches"
     try:
         ppo.train(environment=env, eval_env=ev, num_timesteps=steps, num_evals=evals, num_eval_envs=eval_envs,
