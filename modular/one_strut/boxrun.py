@@ -1,0 +1,2 @@
+import sys; from box import *; from limbs2 import mirror, mz
+q, z = eval(sys.argv[1]); kw = {k: float(v) for k, v in (a.split("=") for a in sys.argv[2:])}; kw["steps"] = int(kw.get("steps", 2)); ok, w, i = carry(arms=[((1,)+q, 0), ((2,)+mirror(q), 0)], which=(z, mz(q, z)), **kw); print("SUCCESS" if ok else "FAILED", q, kw, i); pickle.dump((w.m, w.log), open(f"box_{''.join(map(str, q))}{z}_{kw['steps']}.pkl", "wb"))
