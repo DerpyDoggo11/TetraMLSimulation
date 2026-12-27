@@ -1,0 +1,22 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+star-4x2: 12 nodes, 30 actuators, 4 docks, tasks crawl,push,carry, 2048 envs
+           0 steps    1.7 min  reward   -6.24  crawl   0% (miss 42 cm)  push   0% (miss 21 cm)  carry   0% (miss 16 cm)  overlap 0.1 mm  blowup 0.0%
+   2,621,440 steps   15.7 min  reward   -5.00  crawl   0% (miss 36 cm)  push   0% (miss 17 cm)  carry   0% (miss 17 cm)  overlap 0.7 mm  blowup 0.0%
+   5,242,880 steps   28.4 min  reward   -4.01  crawl   2% (miss 32 cm)  push   0% (miss 21 cm)  carry   0% (miss 17 cm)  overlap 0.7 mm  blowup 0.0%
+   7,864,320 steps   41.1 min  reward   -2.66  crawl   0% (miss 27 cm)  push   0% (miss 20 cm)  carry   0% (miss 18 cm)  overlap 0.6 mm  blowup 0.0%
+  10,485,760 steps   53.8 min  reward    1.10  crawl  21% (miss 24 cm)  push   2% (miss 19 cm)  carry   0% (miss 17 cm)  overlap 0.3 mm  blowup 0.0%
+  13,107,200 steps   66.5 min  reward    0.37  crawl  21% (miss 25 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.6 mm  blowup 0.0%
+  15,728,640 steps   79.3 min  reward    7.05  crawl  33% (miss 20 cm)  push   0% (miss 18 cm)  carry   0% (miss 17 cm)  overlap 0.1 mm  blowup 0.0%
+  18,350,080 steps   92.0 min  reward    5.89  crawl  32% (miss 22 cm)  push   0% (miss 19 cm)  carry   0% (miss 17 cm)  overlap 0.2 mm  blowup 0.0%
+  20,971,520 steps  104.7 min  reward    6.09  crawl  37% (miss 18 cm)  push   0% (miss 22 cm)  carry   0% (miss 17 cm)  overlap 0.5 mm  blowup 0.0%
+  23,592,960 steps  117.4 min  reward    7.30  crawl  27% (miss 26 cm)  push   0% (miss 19 cm)  carry   0% (miss 16 cm)  overlap 0.1 mm  blowup 0.0%
+  26,214,400 steps  130.1 min  reward    7.43  crawl  32% (miss 22 cm)  push   0% (miss 21 cm)  carry   0% (miss 16 cm)  overlap 0.1 mm  blowup 0.0%
+  28,835,840 steps  142.8 min  reward    4.20  crawl  24% (miss 21 cm)  push   0% (miss 20 cm)  carry   0% (miss 17 cm)  overlap 0.3 mm  blowup 0.0%
+  31,457,280 steps  155.5 min  reward   10.70  crawl  45% (miss 16 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.1 mm  blowup 0.0%
+  34,078,720 steps  168.2 min  reward    4.86  crawl  33% (miss 17 cm)  push   0% (miss 20 cm)  carry   0% (miss 17 cm)  overlap 0.1 mm  blowup 0.0%
+  36,700,160 steps  180.9 min  reward   11.01  crawl  39% (miss 17 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.2 mm  blowup 0.0%
+stopped at --max-hours 3.0. Policy: runs/shapes-star-4x2/policy_latest.params
+Next: python truss_eval.py runs/shapes-star-4x2

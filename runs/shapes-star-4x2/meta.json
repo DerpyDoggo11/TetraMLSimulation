@@ -1,0 +1,12 @@
+{
+  "robot": "star-4x2",
+  "tasks": [
+    "crawl",
+    "push",
+    "carry"
+  ],
+  "nodes": 12,
+  "actuators": 30,
+  "docks": 4,
+  "envs": 2048
+}

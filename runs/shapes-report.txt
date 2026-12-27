@@ -1,0 +1,19 @@
+
+runs/shapes-star-4x1  (star-4x1, 18 actuators)
+  task           full model success  median miss  training model  slippery    medium    grippy   overlap  broke
+  crawl   18/48   38% [ 25%- 52%]      29.2 cm            44%       33%       38%       41%    0.0 mm      0
+  push     1/48    2% [  0%- 11%]      18.8 cm             6%        0%        6%        0%    0.0 mm      0
+  carry    2/48    4% [  1%- 14%]      14.8 cm             2%        0%        6%        6%    0.0 mm      0
+
+runs/shapes-star-4x2  (star-4x2, 30 actuators)
+  task           full model success  median miss  training model  slippery    medium    grippy   overlap  broke
+  crawl   19/48   40% [ 27%- 54%]       8.0 cm            50%       47%       38%       35%    0.0 mm      0
+  push     0/48    0% [  0%-  7%]      19.1 cm             0%        0%        0%        0%    0.0 mm      0
+  carry    0/48    0% [  0%-  7%]      16.2 cm             0%        0%        0%        0%    0.0 mm      0
+
+runs/shapes-snake-12  (snake-12, 30 actuators)
+  task           full model success  median miss  training model  slippery    medium    grippy   overlap  broke
+  crawl   12/48   25% [ 15%- 39%]      23.4 cm            25%       27%       12%       35%    0.0 mm      0
+  push     4/48    8% [  3%- 20%]      19.1 cm             5%       13%        6%        6%    0.0 mm      0
+  carry    2/48    4% [  1%- 14%]      15.0 cm             3%        0%       12%        0%    0.0 mm      0
+wrote runs/shapes-report.json

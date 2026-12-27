@@ -1,0 +1,170 @@
+{
+  "runs/shapes-star-4x1": {
+    "robot": "star-4x1",
+    "tasks": {
+      "crawl": {
+        "success": 0.375,
+        "ci": [
+          0.2521507240406812,
+          0.5163749387475043
+        ],
+        "n": 48,
+        "median_miss_cm": 29.16256400555781,
+        "training_model_success": 0.4396551847457886,
+        "success_by_floor": {
+          "slippery": 0.3333333333333333,
+          "medium": 0.375,
+          "grippy": 0.4117647058823529
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "push": {
+        "success": 0.020833333333333332,
+        "ci": [
+          0.003687015979399688,
+          0.10899469137531158
+        ],
+        "n": 48,
+        "median_miss_cm": 18.81496826665763,
+        "training_model_success": 0.06338027864694595,
+        "success_by_floor": {
+          "slippery": 0.0,
+          "medium": 0.0625,
+          "grippy": 0.0
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "carry": {
+        "success": 0.041666666666666664,
+        "ci": [
+          0.011501652078965613,
+          0.13975911147771472
+        ],
+        "n": 48,
+        "median_miss_cm": 14.80594619107401,
+        "training_model_success": 0.01587301678955555,
+        "success_by_floor": {
+          "slippery": 0.0,
+          "medium": 0.0625,
+          "grippy": 0.058823529411764705
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      }
+    }
+  },
+  "runs/shapes-star-4x2": {
+    "robot": "star-4x2",
+    "tasks": {
+      "crawl": {
+        "success": 0.3958333333333333,
+        "ci": [
+          0.2702062649595057,
+          0.5368984540306487
+        ],
+        "n": 48,
+        "median_miss_cm": 7.975279866954837,
+        "training_model_success": 0.49579834938049316,
+        "success_by_floor": {
+          "slippery": 0.4666666666666667,
+          "medium": 0.375,
+          "grippy": 0.35294117647058826
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "push": {
+        "success": 0.0,
+        "ci": [
+          0,
+          0.0741026511527422
+        ],
+        "n": 48,
+        "median_miss_cm": 19.135050958987055,
+        "training_model_success": 0.0,
+        "success_by_floor": {
+          "slippery": 0.0,
+          "medium": 0.0,
+          "grippy": 0.0
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "carry": {
+        "success": 0.0,
+        "ci": [
+          0,
+          0.0741026511527422
+        ],
+        "n": 48,
+        "median_miss_cm": 16.209351213614312,
+        "training_model_success": 0.0,
+        "success_by_floor": {
+          "slippery": 0.0,
+          "medium": 0.0,
+          "grippy": 0.0
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      }
+    }
+  },
+  "runs/shapes-snake-12": {
+    "robot": "snake-12",
+    "tasks": {
+      "crawl": {
+        "success": 0.25,
+        "ci": [
+          0.1492048880971003,
+          0.3878464374792707
+        ],
+        "n": 48,
+        "median_miss_cm": 23.42160995496364,
+        "training_model_success": 0.25,
+        "success_by_floor": {
+          "slippery": 0.26666666666666666,
+          "medium": 0.125,
+          "grippy": 0.35294117647058826
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "push": {
+        "success": 0.08333333333333333,
+        "ci": [
+          0.03288322434995555,
+          0.19553565161066291
+        ],
+        "n": 48,
+        "median_miss_cm": 19.135050744327433,
+        "training_model_success": 0.04929577559232712,
+        "success_by_floor": {
+          "slippery": 0.13333333333333333,
+          "medium": 0.0625,
+          "grippy": 0.058823529411764705
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      },
+      "carry": {
+        "success": 0.041666666666666664,
+        "ci": [
+          0.011501652078965613,
+          0.13975911147771472
+        ],
+        "n": 48,
+        "median_miss_cm": 15.015176024610948,
+        "training_model_success": 0.0317460335791111,
+        "success_by_floor": {
+          "slippery": 0.0,
+          "medium": 0.125,
+          "grippy": 0.0
+        },
+        "max_overlap_mm": 0.0,
+        "broke": 0
+      }
+    }
+  }
+}

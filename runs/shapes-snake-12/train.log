@@ -1,0 +1,22 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+snake-12: 12 nodes, 30 actuators, 2 docks, tasks crawl,push,carry, 2048 envs
+           0 steps    1.6 min  reward   -5.73  crawl   0% (miss 41 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.0 mm  blowup 0.0%
+   2,621,440 steps   15.6 min  reward   -2.95  crawl   0% (miss 36 cm)  push   0% (miss 17 cm)  carry   0% (miss 16 cm)  overlap 0.9 mm  blowup 0.0%
+   5,242,880 steps   28.3 min  reward   -1.04  crawl   2% (miss 31 cm)  push   0% (miss 21 cm)  carry   0% (miss 17 cm)  overlap 0.2 mm  blowup 0.0%
+   7,864,320 steps   41.1 min  reward   -0.08  crawl   6% (miss 31 cm)  push   0% (miss 18 cm)  carry   0% (miss 18 cm)  overlap 0.6 mm  blowup 0.0%
+  10,485,760 steps   53.8 min  reward    0.02  crawl   6% (miss 30 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.2 mm  blowup 0.0%
+  13,107,200 steps   66.6 min  reward   -0.26  crawl   8% (miss 31 cm)  push   0% (miss 20 cm)  carry   0% (miss 16 cm)  overlap 0.6 mm  blowup 0.0%
+  15,728,640 steps   79.3 min  reward    2.01  crawl  16% (miss 26 cm)  push   0% (miss 17 cm)  carry   0% (miss 17 cm)  overlap 0.5 mm  blowup 0.0%
+  18,350,080 steps   92.0 min  reward    4.14  crawl  24% (miss 22 cm)  push   0% (miss 18 cm)  carry   0% (miss 17 cm)  overlap 1.0 mm  blowup 0.0%
+  20,971,520 steps  104.7 min  reward    2.18  crawl  20% (miss 23 cm)  push   0% (miss 21 cm)  carry   0% (miss 17 cm)  overlap 0.9 mm  blowup 0.0%
+  23,592,960 steps  117.5 min  reward    3.85  crawl  17% (miss 27 cm)  push   0% (miss 19 cm)  carry   0% (miss 16 cm)  overlap 0.7 mm  blowup 0.0%
+  26,214,400 steps  130.2 min  reward    4.22  crawl  25% (miss 23 cm)  push   0% (miss 21 cm)  carry   0% (miss 15 cm)  overlap 1.1 mm  blowup 0.0%
+  28,835,840 steps  143.0 min  reward    2.67  crawl  17% (miss 27 cm)  push   2% (miss 19 cm)  carry   0% (miss 16 cm)  overlap 0.7 mm  blowup 0.0%
+  31,457,280 steps  155.7 min  reward    6.75  crawl  25% (miss 22 cm)  push   5% (miss 18 cm)  carry   0% (miss 16 cm)  overlap 1.2 mm  blowup 0.0%
+  34,078,720 steps  168.4 min  reward    2.69  crawl  10% (miss 29 cm)  push   5% (miss 18 cm)  carry   0% (miss 16 cm)  overlap 1.0 mm  blowup 0.0%
+  36,700,160 steps  181.1 min  reward    6.37  crawl  25% (miss 24 cm)  push   0% (miss 19 cm)  carry   8% (miss 16 cm)  overlap 1.0 mm  blowup 0.0%
+stopped at --max-hours 3.0. Policy: runs/shapes-snake-12/policy_latest.params
+Next: python truss_eval.py runs/shapes-snake-12

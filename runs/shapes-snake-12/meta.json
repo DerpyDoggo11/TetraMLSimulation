@@ -1,0 +1,12 @@
+{
+  "robot": "snake-12",
+  "tasks": [
+    "crawl",
+    "push",
+    "carry"
+  ],
+  "nodes": 12,
+  "actuators": 30,
+  "docks": 2,
+  "envs": 2048
+}
